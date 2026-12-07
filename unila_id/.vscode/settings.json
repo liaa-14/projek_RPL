@@ -1,0 +1,1 @@
+{ "php.validate.executablePath": "php", "files.associations": { "*.php": "php" }, "editor.tabSize": 4 }
