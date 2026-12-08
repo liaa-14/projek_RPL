@@ -16,10 +16,15 @@ try {
 define('BASE', rtrim(str_replace(str_replace('\\', '/', realpath($_SERVER['DOCUMENT_ROOT'])), '', str_replace('\\', '/', __DIR__)), '/'));
 
 function e($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
+function input_text($source, $key, $default = '') {
+    $value = $source[$key] ?? $default;
+    return is_string($value) ? trim($value) : $default;
+}
 function csrf() { return $_SESSION['t'] ??= bin2hex(random_bytes(16)); }
 function csrf_field() { return '<input type="hidden" name="_t" value="' . csrf() . '">'; }
 function csrf_check() {
-    if (!hash_equals($_SESSION['t'] ?? 'x', $_POST['_t'] ?? '')) { http_response_code(419); die('Sesi tidak valid. Muat ulang halaman.'); }
+    $token = $_POST['_t'] ?? null;
+    if (!is_string($token) || !hash_equals($_SESSION['t'] ?? 'x', $token)) { http_response_code(419); die('Sesi tidak valid. Muat ulang halaman.'); }
 }
 function user() { return $_SESSION['u'] ?? null; }
 function go($path) { header('Location: ' . BASE . $path); exit; }
@@ -30,7 +35,7 @@ function need($role = null) {
     return $u;
 }
 function tag($s) {
-    $l = ['disetujui'=>'Diterima','menunggu'=>'Menunggu','ditolak'=>'Ditolak'][$s] ?? ucfirst($s);
+    $l = ['disetujui'=>'Diterima','diterima'=>'Diterima','menunggu'=>'Menunggu','ditolak'=>'Ditolak','selesai'=>'Selesai'][$s] ?? ucfirst($s);
     return '<span class="tag s-' . e($s) . '">' . e($l) . '</span>';
 }
 function tgl($d) {
@@ -61,14 +66,14 @@ function head($judul, $v = 'bar') {
 <?php elseif ($v === 'float'): ?>
 <div class="fnav"><a class="flogo" href="<?= BASE ?>/index.php"><?= fc() ?></a>
 <nav>
-<?php if ($u): ?><a href="<?= BASE ?>/pengguna/index.php">Beranda</a><a href="<?= BASE ?>/pengguna/form.php">Ajukan Kartu</a><a href="<?= BASE ?>/pengguna/riwayat.php">Riwayat</a>
+<?php if ($u): ?><a href="<?= BASE ?>/pengguna/index.php">Beranda</a><a href="<?= BASE ?>/pengguna/form.php">Laporkan Barang</a><a href="<?= BASE ?>/pengguna/riwayat.php">Riwayat</a>
 <?php else: ?><a href="<?= BASE ?>/index.php#tentang">Tentang</a><a href="<?= BASE ?>/index.php#cara">Cara Memulai</a><a href="<?= BASE ?>/index.php#kontak">Bantuan &amp; Kontak</a><?php endif; ?></nav>
 <?php if ($u): ?><a class="fprof" href="<?= BASE ?>/logout.php">Keluar &nbsp;<b class="av2"><?= e(inisial($u['nama'])) ?></b></a>
 <?php else: ?><a class="fbtn" href="<?= BASE ?>/login.php">Masuk</a><?php endif; ?></div>
 <main class="web">
 <?php else: ?>
 <header class="btop"><a class="blogo" href="<?= BASE ?>/pengguna/index.php"><?= fc() ?></a>
-<nav><a class="<?= $cur==='index.php'?'on':'' ?>" href="<?= BASE ?>/pengguna/index.php">Beranda</a><a class="<?= $cur==='form.php'?'on':'' ?>" href="<?= BASE ?>/pengguna/form.php">Ajukan Kartu</a><a class="<?= $cur==='riwayat.php'?'on':'' ?>" href="<?= BASE ?>/pengguna/riwayat.php">Riwayat</a></nav>
+<nav><a class="<?= $cur==='index.php'?'on':'' ?>" href="<?= BASE ?>/pengguna/index.php">Beranda</a><a class="<?= $cur==='form.php'?'on':'' ?>" href="<?= BASE ?>/pengguna/form.php">Laporkan Barang</a><a class="<?= $cur==='riwayat.php'?'on':'' ?>" href="<?= BASE ?>/pengguna/riwayat.php">Riwayat</a></nav>
 <span class="who"><?= e($u['nama'] ?? '') ?> <a class="pill" href="<?= BASE ?>/logout.php">Keluar</a> <b class="av2"><?= e(inisial($u['nama'] ?? 'U')) ?></b></span></header>
 <main class="web">
 <?php endif;
@@ -76,18 +81,34 @@ function head($judul, $v = 'bar') {
 function foot() {
     $l = $GLOBALS['layout'] ?? '';
     if ($l === 'admin') echo '</main></div></body></html>';
-    elseif ($l === 'float') echo '</main><footer id="kontak"><h3>Bantuan &amp; Kontak</h3><p>Mengalami kendala saat masuk ke akun atau proses verifikasi kartu? Hubungi pengelola sistem melalui:</p><small>Email Bantuan: &nbsp; admin@unila.ac.id</small></footer></body></html>';
+    elseif ($l === 'float') echo '</main><footer id="kontak"><h3>Bantuan &amp; Kontak</h3><p>Mengalami kendala saat masuk, melaporkan barang, atau mengajukan klaim? Hubungi pengelola sistem melalui:</p><small>Email Bantuan: &nbsp; admin@unila.ac.id</small></footer></body></html>';
     else echo '</main></body></html>';
 }
 
-// Simpan file scan. Mengembalikan path baru, path lama, atau null + isi $err.
-function simpan_scan($lama, &$err) {
-    if (empty($_FILES['scan']['name'])) return $lama;
-    $ext = strtolower(pathinfo($_FILES['scan']['name'], PATHINFO_EXTENSION));
-    if ($_FILES['scan']['error'] || !in_array($ext, ['jpg','jpeg','png','pdf'], true) || $_FILES['scan']['size'] > 2 * 1024 * 1024) {
-        $err = 'Scan harus JPG, PNG, atau PDF dan maksimal 2 MB.'; return $lama;
+function simpan_foto($field, &$err, $wajib = false) {
+    if (!isset($_FILES[$field]) || !is_array($_FILES[$field])) {
+        if ($wajib) $err = 'Foto barang wajib diunggah.';
+        return null;
     }
-    $path = 'uploads/' . bin2hex(random_bytes(8)) . '.' . $ext;
-    move_uploaded_file($_FILES['scan']['tmp_name'], __DIR__ . '/' . $path);
+    if (empty($_FILES[$field]['name'])) {
+        if ($wajib) $err = 'Foto barang wajib diunggah.';
+        return null;
+    }
+    $file = $_FILES[$field];
+    if (!isset($file['error'],$file['size'],$file['tmp_name']) || $file['error'] !== UPLOAD_ERR_OK || $file['size'] > 5 * 1024 * 1024) {
+        $err = 'Foto gagal diunggah atau ukurannya melebihi 5 MB.';
+        return null;
+    }
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+    $ext = ['image/jpeg'=>'jpg','image/png'=>'png'][$mime] ?? null;
+    if (!$ext) {
+        $err = 'Foto harus berformat JPG atau PNG.';
+        return null;
+    }
+    $path = 'uploads/' . bin2hex(random_bytes(16)) . '.' . $ext;
+    if (!move_uploaded_file($file['tmp_name'], __DIR__ . '/' . $path)) {
+        $err = 'Foto tidak berhasil disimpan.';
+        return null;
+    }
     return $path;
 }

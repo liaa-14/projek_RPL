@@ -26,6 +26,44 @@ CREATE TABLE IF NOT EXISTS users (
   CONSTRAINT fk_user_civitas FOREIGN KEY (civitas_id) REFERENCES civitas(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS verifikasi_pengguna (
+  user_id INT UNSIGNED PRIMARY KEY,
+  status ENUM('menunggu','disetujui','ditolak') NOT NULL DEFAULT 'menunggu',
+  diperbarui_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_verifikasi_pengguna_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS laporan_barang (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  jenis ENUM('hilang','temuan') NOT NULL,
+  nama_barang VARCHAR(120) NOT NULL,
+  kategori VARCHAR(80) NOT NULL,
+  deskripsi TEXT NOT NULL,
+  lokasi VARCHAR(180) NOT NULL,
+  tanggal_kejadian DATE NOT NULL,
+  foto VARCHAR(255) NULL,
+  status ENUM('menunggu','diterima','ditolak','selesai') NOT NULL DEFAULT 'menunggu',
+  dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  diperbarui_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_laporan_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX (jenis), INDEX (kategori), INDEX (status), INDEX (dibuat_pada)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS klaim (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  laporan_id INT UNSIGNED NOT NULL,
+  user_id INT UNSIGNED NOT NULL,
+  alasan TEXT NOT NULL,
+  bukti VARCHAR(255) NULL,
+  status ENUM('menunggu','diterima','ditolak') NOT NULL DEFAULT 'menunggu',
+  dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  diperbarui_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_klaim_laporan FOREIGN KEY (laporan_id) REFERENCES laporan_barang(id) ON DELETE CASCADE,
+  CONSTRAINT fk_klaim_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX (status), INDEX (dibuat_pada)
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS kartu_identitas (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   civitas_id INT UNSIGNED NOT NULL,
@@ -45,6 +83,6 @@ CREATE TABLE IF NOT EXISTS kartu_identitas (
 -- Akun admin dibuat lewat install.php (email: admin@unila.ac.id, password: admin123)
 
 -- Query berguna:
--- SELECT c.nama,c.jenis,c.nomor_induk,k.jenis_kartu,k.nomor_kartu,k.verifikasi FROM kartu_identitas k JOIN civitas c ON c.id=k.civitas_id;
--- SELECT * FROM kartu_identitas WHERE berlaku_sampai BETWEEN CURDATE() AND CURDATE()+INTERVAL 90 DAY;
--- UPDATE kartu_identitas SET status_kartu='kedaluwarsa' WHERE berlaku_sampai<CURDATE() AND status_kartu='aktif';
+-- SELECT r.nama_barang,r.jenis,r.kategori,r.status,u.nama FROM laporan_barang r JOIN users u ON u.id=r.user_id;
+-- SELECT c.*,r.nama_barang,u.nama FROM klaim c JOIN laporan_barang r ON r.id=c.laporan_id JOIN users u ON u.id=c.user_id;
+-- Tabel civitas dipakai untuk profil pengguna; kartu_identitas tetap dipertahankan untuk kompatibilitas data lama.
