@@ -4,16 +4,17 @@ Sistem pelaporan barang hilang/temuan dan klaim untuk civitas kampus. Aplikasi m
 
 ## Instalasi baru (XAMPP/Laragon)
 1. Jalankan Apache dan MySQL.
-2. Buat database `unila_id` atau import `database.sql` melalui phpMyAdmin. File tersebut membuat tabel dan akun admin bawaan tanpa mengganti akun yang sudah memakai email admin.
+2. Buat database `unila_id` atau import `database.sql` melalui phpMyAdmin. File tersebut membuat tabel dan akun admin bawaan tanpa mengganti akun yang sudah memakai email admin. Jika admin belum ada, aplikasi juga membuat akun bawaan saat koneksi pertama.
 3. Periksa kredensial MySQL di `config.php` (default: `root` tanpa password).
 4. Letakkan folder `unila_id` di `htdocs` (XAMPP) atau `www` (Laragon), lalu buka `http://localhost/unila_id/`.
    Untuk server PHP bawaan, jalankan `php -S localhost:8000` dari folder proyek dan buka `http://localhost:8000/`.
 5. Login admin: `admin@unila.ac.id` / `admin123`. Belum tersedia halaman ganti password; sebelum aplikasi dipublikasikan, lakukan reset terkontrol dengan `password_hash()` dan perbarui kolom `users.password_hash`. Untuk database lama, jalankan `install.php` hanya jika akun admin belum ada, lalu hapus file tersebut dari server.
 
 ## Memperbarui database lama
-1. Cadangkan database terlebih dahulu.
-2. Pilih database `unila_id` di phpMyAdmin, lalu jalankan `migration.sql` satu kali. Migration menambahkan index/tabel yang diperlukan, mempertahankan akun lama yang belum memiliki catatan status sebagai akun disetujui, dan menambahkan akun admin hanya jika email tersebut belum dipakai; tidak menghapus data lama.
-3. Jangan hapus database lama. Tabel `civitas`, `kartu_identitas`, pengguna, laporan, dan klaim yang ada tetap dipertahankan.
+1. Cadangkan database terlebih dahulu; jangan hapus database lama.
+2. Saat aplikasi dibuka, FindCampus otomatis menambahkan tabel/index fitur yang belum ada dan mempertahankan data lama. Pengguna database harus memiliki izin `CREATE` dan `ALTER`.
+3. Jika muncul pesan bahwa pembaruan otomatis gagal, pilih database `unila_id` di phpMyAdmin lalu jalankan `migration.sql` satu kali menggunakan akun database yang memiliki izin tersebut.
+4. Tabel `civitas`, `kartu_identitas`, pengguna, laporan, dan klaim yang sudah ada tidak dihapus atau ditimpa.
 
 ## Alur aplikasi
 - Pengguna mendaftar dengan foto kartu identitas JPG/PNG; akun dan kartu berstatus menunggu. Admin dapat melihat foto secara privat lalu menyetujui atau menolak melalui Verifikasi Pengguna.
