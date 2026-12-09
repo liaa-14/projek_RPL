@@ -2,6 +2,9 @@
 require __DIR__ . '/../config.php';
 $u = need('pengguna');
 $q = input_text($_GET,'q');
+$kategoriOptions = kategori_barang_options();
+$kategori = input_text($_GET,'kategori','semua');
+if ($kategori !== 'semua' && !array_key_exists($kategori, $kategoriOptions)) $kategori = 'semua';
 $jenis = $_GET['jenis'] ?? 'semua';
 $validJenis = ['semua','hilang','temuan'];
 if (!in_array($jenis, $validJenis, true)) $jenis = 'semua';
@@ -10,6 +13,10 @@ $params = [];
 if ($jenis !== 'semua') {
     $where[] = 'r.jenis=?';
     $params[] = $jenis;
+}
+if ($kategori !== 'semua') {
+    $where[] = 'r.kategori=?';
+    $params[] = $kategoriOptions[$kategori];
 }
 if ($q !== '') {
     $where[] = '(r.nama_barang LIKE ? OR r.kategori LIKE ? OR r.deskripsi LIKE ? OR r.lokasi LIKE ?)';
@@ -29,7 +36,7 @@ head('Beranda', 'float'); ?>
 <?php if (isset($_GET['pesan'])): ?><div class="ok">Laporan berhasil disimpan dan menunggu verifikasi admin.</div><?php endif; ?>
 <section class="hero" style="padding-bottom:30px"><h1>Temukan Barang di FindCampus</h1>
 <p class="lead">Cari barang hilang atau temuan yang sudah diverifikasi oleh admin.</p>
-<form class="searchrow" method="get"><input name="q" value="<?= e($q) ?>" placeholder="Cari nama barang, kategori, atau lokasi">
+<form class="searchrow" method="get"><input type="hidden" name="jenis" value="<?= e($jenis) ?>"><input type="hidden" name="kategori" value="<?= e($kategori) ?>"><input name="q" value="<?= e($q) ?>" placeholder="Cari nama barang, kategori, atau lokasi">
 <button type="submit">Cari</button></form></section>
 <section class="sec"><h2>Ringkasan Aktivitas</h2>
 <div class="dcards">
@@ -40,7 +47,8 @@ head('Beranda', 'float'); ?>
 <p style="margin-top:30px"><a class="btn" href="form.php">+ Laporkan barang</a> <a class="btn out" href="riwayat.php">Lihat riwayat</a></p></section>
 <section class="sec"><div class="chead"><h2>Laporan Barang</h2>
 <form method="get" class="filter-inline"><input type="hidden" name="q" value="<?= e($q) ?>">
-<select name="jenis" onchange="this.form.submit()"><?php foreach (['semua'=>'Semua jenis','hilang'=>'Hilang','temuan'=>'Temuan'] as $value=>$label) echo '<option value="' . e($value) . '"' . ($jenis===$value?' selected':'') . '>' . e($label) . '</option>'; ?></select></form></div>
+<select name="jenis" onchange="this.form.submit()"><?php foreach (['semua'=>'Semua jenis','hilang'=>'Hilang','temuan'=>'Temuan'] as $value=>$label) echo '<option value="' . e($value) . '"' . ($jenis===$value?' selected':'') . '>' . e($label) . '</option>'; ?></select>
+<select name="kategori" onchange="this.form.submit()"><?php echo '<option value="semua"' . ($kategori==='semua'?' selected':'') . '>Semua kategori</option>'; foreach ($kategoriOptions as $value=>$label) echo '<option value="' . e($value) . '"' . ($kategori===$value?' selected':'') . '>' . e($label) . '</option>'; ?></select></form></div>
 <?php if ($laporan): ?><div class="item-grid">
 <?php foreach ($laporan as $r): ?><article class="item-card">
 <?php if ($r['foto']): ?><img src="<?= BASE . '/' . e($r['foto']) ?>" alt="Foto <?= e($r['nama_barang']) ?>"><?php endif; ?>

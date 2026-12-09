@@ -166,6 +166,16 @@ function input_text($source, $key, $default = '') {
     $value = $source[$key] ?? $default;
     return is_string($value) ? trim($value) : $default;
 }
+function kategori_barang_options() {
+    return [
+        'elektronik_gadget' => 'Elektronik dan gadget',
+        'dokumen_kartu' => 'Dokumen dan kartu penting',
+        'dompet_uang' => 'Dompet dan uang',
+        'kunci_aksesori' => 'Kunci dan aksesori',
+        'pakaian_tas' => 'Pakaian dan tas',
+        'lainnya' => 'Dan lainnya',
+    ];
+}
 function csrf() { return $_SESSION['t'] ??= bin2hex(random_bytes(16)); }
 function csrf_field() { return '<input type="hidden" name="_t" value="' . csrf() . '">'; }
 function csrf_check() {
