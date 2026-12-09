@@ -77,5 +77,7 @@ CREATE TABLE IF NOT EXISTS pesan_chat (
   INDEX idx_pesan_pengirim (pengirim_id)
 ) ENGINE=InnoDB;
 
+ALTER TABLE kartu_identitas MODIFY COLUMN tanggal_terbit DATE NULL;
+
 INSERT IGNORE INTO users (nama,email,password_hash,role)
 VALUES ('Administrator','admin@unila.ac.id','$2y$12$wnJFS9.Ihzd5UmNth96rvuwn0MfSvL3bfH4YwTxitVZQ5Hes1q5wC','admin');

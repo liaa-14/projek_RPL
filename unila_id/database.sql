@@ -70,7 +70,7 @@ CREATE TABLE IF NOT EXISTS kartu_identitas (
   civitas_id INT UNSIGNED NOT NULL,
   jenis_kartu ENUM('KTM','Tanda Pengenal Dosen','Tanda Pengenal Karyawan') NOT NULL,
   nomor_kartu VARCHAR(40) NOT NULL UNIQUE,
-  tanggal_terbit DATE NOT NULL,
+  tanggal_terbit DATE NULL,
   berlaku_sampai DATE NULL,
   file_scan VARCHAR(255) NULL,
   keterangan VARCHAR(255) NULL,

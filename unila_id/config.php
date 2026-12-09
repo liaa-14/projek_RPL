@@ -49,7 +49,7 @@ CREATE TABLE IF NOT EXISTS kartu_identitas (
   civitas_id INT UNSIGNED NOT NULL,
   jenis_kartu ENUM('KTM','Tanda Pengenal Dosen','Tanda Pengenal Karyawan') NOT NULL,
   nomor_kartu VARCHAR(40) NOT NULL UNIQUE,
-  tanggal_terbit DATE NOT NULL,
+  tanggal_terbit DATE NULL,
   berlaku_sampai DATE NULL,
   file_scan VARCHAR(255) NULL,
   keterangan VARCHAR(255) NULL,
@@ -120,6 +120,16 @@ SQL,
         $database->exec("INSERT INTO verifikasi_pengguna (user_id,status)
             SELECT u.id,'disetujui' FROM users u WHERE u.role='pengguna'
             AND NOT EXISTS (SELECT 1 FROM verifikasi_pengguna v WHERE v.user_id=u.id)");
+    }
+
+    $issueDate = $database->prepare('SELECT is_nullable FROM information_schema.columns
+        WHERE table_schema=DATABASE() AND table_name=? AND column_name=?');
+    $issueDate->execute(['kartu_identitas','tanggal_terbit']);
+    $dateNullability = $issueDate->fetchColumn();
+    if ($dateNullability === false) {
+        $database->exec('ALTER TABLE kartu_identitas ADD COLUMN tanggal_terbit DATE NULL');
+    } elseif ($dateNullability !== 'YES') {
+        $database->exec('ALTER TABLE kartu_identitas MODIFY COLUMN tanggal_terbit DATE NULL');
     }
 
     $index = $database->prepare('SELECT COUNT(*) FROM information_schema.statistics

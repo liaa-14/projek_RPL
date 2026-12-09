@@ -98,7 +98,7 @@ head('Verifikasi Pengguna'); ?>
 <aside class="detail-panel"><?php if ($selected): ?>
 <div class="dtop"><span class="av2"><?= e(inisial($selected['nama'])) ?></span><b><?= e($selected['nama']) ?></b><?= tag($selected['status_pengguna']) ?></div>
 <div class="dbody"><div class="dl"><span>Email</span><b><?= e($selected['email']) ?></b><span>Nomor induk</span><b><?= e($selected['nomor_induk'] ?? '-') ?></b><span>Status</span><b><?= e(ucfirst($selected['jenis'] ?? '-')) ?></b><span>Fakultas</span><b><?= e($selected['fakultas_unit'] ?? '-') ?></b><span>Daftar</span><b><?= e(tgl($selected['dibuat_pada'])) ?></b></div>
-<?php if ($card): ?><h5>KARTU TANDA PENGENAL</h5><p><?= e($card['jenis_kartu']) ?> · <?= e($card['nomor_kartu']) ?> · Verifikasi <?= tag($card['verifikasi']) ?></p><p>Tanggal terbit: <?= e(tgl($card['tanggal_terbit'])) ?><?php if ($card['berlaku_sampai']): ?> · Berlaku sampai: <?= e(tgl($card['berlaku_sampai'])) ?><?php endif; ?></p>
+<?php if ($card): ?><h5>KARTU TANDA PENGENAL</h5><p><?= e($card['jenis_kartu']) ?> · <?= e($card['nomor_kartu']) ?> · Verifikasi <?= tag($card['verifikasi']) ?></p>
 <?php if ($card['file_scan']): ?><a href="<?= BASE ?>/admin/lihat_kartu.php?id=<?= (int)$card['id'] ?>" target="_blank" rel="noopener"><img class="detail-image" src="<?= BASE ?>/admin/lihat_kartu.php?id=<?= (int)$card['id'] ?>" alt="Foto kartu identitas <?= e($selected['nama']) ?>"></a><?php else: ?><p>Foto kartu belum tersedia.</p><?php endif; ?>
 <?php else: ?><h5>KARTU TANDA PENGENAL</h5><p>Foto kartu belum tersedia untuk akun ini.</p><?php endif; ?></div>
 <?php if ($selected['status_pengguna']!=='disetujui'): ?><div class="detail-actions">
