@@ -4,6 +4,7 @@ $u = user();
 if ($u) go($u['role'] === 'admin' ? '/admin/index.php' : '/pengguna/index.php');
 $laporan = $pdo->query('SELECT id,jenis,nama_barang,kategori,lokasi,tanggal_kejadian,foto
                         FROM laporan_barang WHERE status="diterima"
+                          AND NOT EXISTS (SELECT 1 FROM arsip_laporan a WHERE a.laporan_id=laporan_barang.id)
                         ORDER BY dibuat_pada DESC LIMIT 6')->fetchAll();
 head('Beranda', 'float'); ?>
 <section class="hero">
@@ -22,7 +23,7 @@ head('Beranda', 'float'); ?>
 </article><?php endforeach; ?>
 </div><?php else: ?><p class="lead">Belum ada laporan yang dipublikasikan.</p><?php endif; ?>
 </section>
-<div class="stp"><div><i>1</i><b>Daftar akun</b><p>Buat akun dan tunggu verifikasi admin.</p></div>
+<div class="stp" id="cara"><div><i>1</i><b>Daftar akun</b><p>Buat akun dan tunggu verifikasi admin.</p></div>
 <div><i>2</i><b>Laporkan atau cari</b><p>Isi detail barang atau cari laporan yang sesuai.</p></div>
 <div><i>3</i><b>Ajukan klaim</b><p>Jelaskan bukti kepemilikan agar admin dapat memverifikasi.</p></div></div>
 <?php foot();

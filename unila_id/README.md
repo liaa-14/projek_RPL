@@ -1,15 +1,29 @@
 # FindCampus (PHP + MySQL)
-Layanan laporan barang hilang/temuan dan klaim barang di lingkungan kampus. Dua peran: **admin** dan **pengguna**.
 
-## Cara menjalankan
-1. Aktifkan MySQL (XAMPP/Laragon) dan install PHP 8.1+.
-2. Import `database.sql` (phpMyAdmin > Import). Jika database sudah pernah dibuat, import ulang file ini agar tabel laporan dan klaim ikut dibuat. Data kartu identitas lama tetap dipertahankan; FindCampus memakai data civitas untuk verifikasi identitas pengguna.
-3. Cek `config.php` (user MySQL default `root`, tanpa password).
-4. Buka folder ini di VS Code, tekan `Ctrl+Shift+B` (menjalankan `php -S localhost:8000`).
-   Atau taruh folder di `htdocs` XAMPP dan buka `http://localhost/unila_id/`.
-5. Buka `http://localhost:8000/install.php` sekali untuk membuat admin, lalu **hapus install.php**.
-   Login admin: `admin@unila.ac.id` / `admin123` (segera ganti).
+Sistem pelaporan barang hilang/temuan dan klaim untuk civitas kampus. Aplikasi menggunakan PHP 8.1+, PDO, dan MySQL/MariaDB.
 
-## Alur
-- Pengguna: daftar dengan email dan nomor induk kampus > menunggu persetujuan akun > laporkan barang hilang/temuan > pantau status > ajukan klaim.
-- Admin: setujui/tolak akun, laporan, dan klaim; lihat statistik dan riwayat; cari/filter aktivitas.
+## Instalasi baru (XAMPP/Laragon)
+1. Jalankan Apache dan MySQL.
+2. Buat database `unila_id` atau import `database.sql` melalui phpMyAdmin. File tersebut membuat tabel dan akun admin bawaan tanpa mengganti akun yang sudah memakai email admin.
+3. Periksa kredensial MySQL di `config.php` (default: `root` tanpa password).
+4. Letakkan folder `unila_id` di `htdocs` (XAMPP) atau `www` (Laragon), lalu buka `http://localhost/unila_id/`.
+   Untuk server PHP bawaan, jalankan `php -S localhost:8000` dari folder proyek dan buka `http://localhost:8000/`.
+5. Login admin: `admin@unila.ac.id` / `admin123`. Belum tersedia halaman ganti password; sebelum aplikasi dipublikasikan, lakukan reset terkontrol dengan `password_hash()` dan perbarui kolom `users.password_hash`. Untuk database lama, jalankan `install.php` hanya jika akun admin belum ada, lalu hapus file tersebut dari server.
+
+## Memperbarui database lama
+1. Cadangkan database terlebih dahulu.
+2. Pilih database `unila_id` di phpMyAdmin, lalu jalankan `migration.sql` satu kali. Migration menambahkan index/tabel yang diperlukan, mempertahankan akun lama yang belum memiliki catatan status sebagai akun disetujui, dan menambahkan akun admin hanya jika email tersebut belum dipakai; tidak menghapus data lama.
+3. Jangan hapus database lama. Tabel `civitas`, `kartu_identitas`, pengguna, laporan, dan klaim yang ada tetap dipertahankan.
+
+## Alur aplikasi
+- Pengguna mendaftar dengan foto kartu identitas JPG/PNG; akun dan kartu berstatus menunggu. Admin dapat melihat foto secara privat lalu menyetujui atau menolak melalui Verifikasi Pengguna.
+- Pengguna yang disetujui dapat membuat laporan. Tanggal, panjang input, dan file gambar diperiksa di server; laporan menunggu verifikasi admin.
+- Pengguna lain dapat mengajukan klaim aktif satu kali untuk laporan yang sama. Admin menerima/menolak klaim dalam transaksi; penerimaan menutup laporan dan menolak klaim lain yang masih menunggu.
+- Notifikasi tersimpan per akun. Chat disimpan per percakapan dan laporan, dan hanya dapat dibuka oleh dua peserta.
+- Laporan non-menunggu dapat diarsipkan pemilik/admin sesuai kewenangan. Klaim yang masih menunggu pada laporan yang diarsipkan ditolak dengan notifikasi; arsip dapat dikembalikan tanpa menghapus riwayat klaim atau pesan.
+
+## Keamanan dan konfigurasi
+- Ubah kredensial database di `config.php` sesuai instalasi Anda, gunakan HTTPS untuk deployment publik, dan hapus `install.php` setelah instalasi.
+- Password disimpan dengan `password_hash()`. Formulir yang mengubah data memakai token CSRF; query data memakai PDO prepared statements.
+- Pastikan ekstensi PHP `pdo_mysql` dan `fileinfo` aktif serta folder `uploads` dapat ditulis oleh web server.
+- Foto kartu disimpan di direktori privat di luar document root; pastikan proses PHP dapat membuat dan membaca direktori tersebut.

@@ -1,4 +1,4 @@
 # Cegah eksekusi script PHP di folder upload
-<FilesMatch "\.(php|phtml)$">
+<FilesMatch "\.(?i:php[0-9]?|phtml|phar|pht)$">
   Require all denied
 </FilesMatch>

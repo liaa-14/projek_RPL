@@ -5,7 +5,7 @@ $q = input_text($_GET,'q');
 $jenis = $_GET['jenis'] ?? 'semua';
 $validJenis = ['semua','hilang','temuan'];
 if (!in_array($jenis, $validJenis, true)) $jenis = 'semua';
-$where = ['r.status="diterima"'];
+$where = ['r.status="diterima"', 'NOT EXISTS (SELECT 1 FROM arsip_laporan a WHERE a.laporan_id=r.id)'];
 $params = [];
 if ($jenis !== 'semua') {
     $where[] = 'r.jenis=?';
@@ -46,9 +46,9 @@ head('Beranda', 'float'); ?>
 <?php if ($r['foto']): ?><img src="<?= BASE . '/' . e($r['foto']) ?>" alt="Foto <?= e($r['nama_barang']) ?>"><?php endif; ?>
 <div class="item-body"><span class="chip"><?= e(ucfirst($r['jenis'])) ?> · <?= e($r['kategori']) ?></span>
 <h3><?= e($r['nama_barang']) ?></h3><p><?= e($r['lokasi']) ?> · <?= e(tgl($r['tanggal_kejadian'])) ?></p>
-<p><?= e(mb_strimwidth($r['deskripsi'],0,115,'…','UTF-8')) ?></p>
+<p><?= e(short_text($r['deskripsi'],115)) ?></p>
 <small>Dilaporkan oleh <?= e($r['pelapor']) ?></small>
-<?php if ($r['user_id'] != $u['id'] && $r['status'] === 'diterima'): ?><p><a class="btn sm" href="klaim.php?id=<?= (int)$r['id'] ?>">Ajukan klaim</a></p><?php endif; ?>
+<?php if ($r['user_id'] != $u['id'] && $r['status'] === 'diterima'): ?><p><a class="btn sm" href="klaim.php?id=<?= (int)$r['id'] ?>">Ajukan klaim</a> <a class="btn sm out" href="<?= BASE ?>/chat.php?laporan_id=<?= (int)$r['id'] ?>">Chat pelapor</a></p><?php endif; ?>
 </div></article><?php endforeach; ?>
 </div><?php else: ?><p class="lead">Belum ada laporan yang cocok.</p><?php endif; ?></section>
 <?php foot();

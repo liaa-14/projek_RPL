@@ -1,0 +1,81 @@
+-- Jalankan satu kali pada database FindCampus yang sudah ada.
+-- Migration ini hanya menambahkan index/tabel dan akun admin jika email belum dipakai.
+USE unila_id;
+
+CREATE TABLE IF NOT EXISTS verifikasi_pengguna (
+  user_id INT UNSIGNED PRIMARY KEY,
+  status ENUM('menunggu','disetujui','ditolak') NOT NULL DEFAULT 'menunggu',
+  diperbarui_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_verifikasi_pengguna_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- Akun lama yang belum memiliki catatan status dipertahankan sebagai akun aktif.
+INSERT INTO verifikasi_pengguna (user_id,status)
+SELECT u.id,'disetujui' FROM users u
+WHERE u.role='pengguna'
+  AND NOT EXISTS (SELECT 1 FROM verifikasi_pengguna v WHERE v.user_id=u.id);
+
+SET @fc_claim_index_exists = (
+  SELECT COUNT(*) FROM information_schema.statistics
+  WHERE table_schema = DATABASE()
+    AND table_name = 'klaim'
+    AND index_name = 'idx_klaim_laporan_user_status'
+);
+SET @fc_claim_index_sql = IF(
+  @fc_claim_index_exists = 0,
+  'ALTER TABLE klaim ADD INDEX idx_klaim_laporan_user_status (laporan_id,user_id,status)',
+  'SELECT 1'
+);
+PREPARE fc_claim_index_stmt FROM @fc_claim_index_sql;
+EXECUTE fc_claim_index_stmt;
+DEALLOCATE PREPARE fc_claim_index_stmt;
+
+CREATE TABLE IF NOT EXISTS notifikasi (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  judul VARCHAR(160) NOT NULL,
+  pesan VARCHAR(500) NOT NULL,
+  url VARCHAR(255) NULL,
+  dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  dibaca_pada DATETIME NULL,
+  CONSTRAINT fk_notifikasi_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_notifikasi_user_unread (user_id,dibaca_pada,dibuat_pada)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS arsip_laporan (
+  laporan_id INT UNSIGNED PRIMARY KEY,
+  archived_by INT UNSIGNED NOT NULL,
+  diarsipkan_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_arsip_laporan FOREIGN KEY (laporan_id) REFERENCES laporan_barang(id) ON DELETE CASCADE,
+  CONSTRAINT fk_arsip_user FOREIGN KEY (archived_by) REFERENCES users(id) ON DELETE RESTRICT,
+  INDEX idx_arsip_date (diarsipkan_pada)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS percakapan (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  laporan_id INT UNSIGNED NOT NULL,
+  user1_id INT UNSIGNED NOT NULL,
+  user2_id INT UNSIGNED NOT NULL,
+  dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_percakapan_laporan FOREIGN KEY (laporan_id) REFERENCES laporan_barang(id) ON DELETE CASCADE,
+  CONSTRAINT fk_percakapan_user1 FOREIGN KEY (user1_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_percakapan_user2 FOREIGN KEY (user2_id) REFERENCES users(id) ON DELETE CASCADE,
+  UNIQUE KEY uq_percakapan_laporan_peserta (laporan_id,user1_id,user2_id),
+  INDEX idx_percakapan_peserta (user1_id,user2_id,dibuat_pada)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS pesan_chat (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  percakapan_id BIGINT UNSIGNED NOT NULL,
+  pengirim_id INT UNSIGNED NOT NULL,
+  isi VARCHAR(2000) NOT NULL,
+  dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  dibaca_pada DATETIME NULL,
+  CONSTRAINT fk_pesan_percakapan FOREIGN KEY (percakapan_id) REFERENCES percakapan(id) ON DELETE CASCADE,
+  CONSTRAINT fk_pesan_pengirim FOREIGN KEY (pengirim_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_pesan_percakapan_waktu (percakapan_id,dibuat_pada),
+  INDEX idx_pesan_pengirim (pengirim_id)
+) ENGINE=InnoDB;
+
+INSERT IGNORE INTO users (nama,email,password_hash,role)
+VALUES ('Administrator','admin@unila.ac.id','$2y$12$wnJFS9.Ihzd5UmNth96rvuwn0MfSvL3bfH4YwTxitVZQ5Hes1q5wC','admin');

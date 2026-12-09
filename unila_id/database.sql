@@ -61,7 +61,8 @@ CREATE TABLE IF NOT EXISTS klaim (
   diperbarui_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   CONSTRAINT fk_klaim_laporan FOREIGN KEY (laporan_id) REFERENCES laporan_barang(id) ON DELETE CASCADE,
   CONSTRAINT fk_klaim_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  INDEX (status), INDEX (dibuat_pada)
+  INDEX (status), INDEX (dibuat_pada),
+  INDEX idx_klaim_laporan_user_status (laporan_id,user_id,status)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS kartu_identitas (
@@ -80,7 +81,58 @@ CREATE TABLE IF NOT EXISTS kartu_identitas (
   INDEX (jenis_kartu), INDEX (verifikasi)
 ) ENGINE=InnoDB;
 
--- Akun admin dibuat lewat install.php (email: admin@unila.ac.id, password: admin123)
+CREATE TABLE IF NOT EXISTS notifikasi (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  judul VARCHAR(160) NOT NULL,
+  pesan VARCHAR(500) NOT NULL,
+  url VARCHAR(255) NULL,
+  dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  dibaca_pada DATETIME NULL,
+  CONSTRAINT fk_notifikasi_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_notifikasi_user_unread (user_id,dibaca_pada, dibuat_pada)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS arsip_laporan (
+  laporan_id INT UNSIGNED PRIMARY KEY,
+  archived_by INT UNSIGNED NOT NULL,
+  diarsipkan_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_arsip_laporan FOREIGN KEY (laporan_id) REFERENCES laporan_barang(id) ON DELETE CASCADE,
+  CONSTRAINT fk_arsip_user FOREIGN KEY (archived_by) REFERENCES users(id) ON DELETE RESTRICT,
+  INDEX idx_arsip_date (diarsipkan_pada)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS percakapan (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  laporan_id INT UNSIGNED NOT NULL,
+  user1_id INT UNSIGNED NOT NULL,
+  user2_id INT UNSIGNED NOT NULL,
+  dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_percakapan_laporan FOREIGN KEY (laporan_id) REFERENCES laporan_barang(id) ON DELETE CASCADE,
+  CONSTRAINT fk_percakapan_user1 FOREIGN KEY (user1_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_percakapan_user2 FOREIGN KEY (user2_id) REFERENCES users(id) ON DELETE CASCADE,
+  UNIQUE KEY uq_percakapan_laporan_peserta (laporan_id,user1_id,user2_id),
+  INDEX idx_percakapan_peserta (user1_id,user2_id,dibuat_pada)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS pesan_chat (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  percakapan_id BIGINT UNSIGNED NOT NULL,
+  pengirim_id INT UNSIGNED NOT NULL,
+  isi VARCHAR(2000) NOT NULL,
+  dibuat_pada TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  dibaca_pada DATETIME NULL,
+  CONSTRAINT fk_pesan_percakapan FOREIGN KEY (percakapan_id) REFERENCES percakapan(id) ON DELETE CASCADE,
+  CONSTRAINT fk_pesan_pengirim FOREIGN KEY (pengirim_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_pesan_percakapan_waktu (percakapan_id,dibuat_pada),
+  INDEX idx_pesan_pengirim (pengirim_id)
+) ENGINE=InnoDB;
+
+-- Hash password bawaan admin123; INSERT tidak mengubah akun admin yang sudah ada.
+INSERT IGNORE INTO users (nama,email,password_hash,role)
+VALUES ('Administrator','admin@unila.ac.id','$2y$12$wnJFS9.Ihzd5UmNth96rvuwn0MfSvL3bfH4YwTxitVZQ5Hes1q5wC','admin');
+
+-- Untuk database lama, jalankan migration.sql satu kali setelah backup.
 
 -- Query berguna:
 -- SELECT r.nama_barang,r.jenis,r.kategori,r.status,u.nama FROM laporan_barang r JOIN users u ON u.id=r.user_id;
