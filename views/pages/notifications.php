@@ -1,115 +1,61 @@
 <?php
 head('Notifikasi', 'float');
+$filterTab = input_text($_GET, 'tab', 'klaim');
+$filterStatus = input_text($_GET, 'status', 'semua');
 ?>
 
-<section class="sec page-section">
-    <div class="page-heading">
-        <h1>Notifikasi</h1>
-        <p class="lead">
-            Lihat informasi dan pembaruan aktivitas akun Anda di FindCampus.
+<section class="sec page-section" style="padding-top:20px">
+    <div class="page-heading" style="margin-bottom:30px">
+        <h1 style="font-size:38px;color:#10192d;font-weight:600;margin-bottom:12px;letter-spacing:1px">Notifikasi</h1>
+        <p class="lead" style="color:#1e3a8a;font-size:17px;font-weight:700;line-height:1.5;letter-spacing:1px;max-width:680px">
+            Pantau Pembaruan Status Laporan, Verifikasi Klaim, Dan Pesan Terbaru Anda.
         </p>
     </div>
 
-    <div class="notification-summary">
-        <div>
-            <span class="notification-label">Total Notifikasi</span>
-            <strong><?= count($rows) ?></strong>
+    <!-- Top Navigation Filter Card -->
+    <div style="background:#0f1b3d;border-radius:16px;padding:24px 32px;margin-bottom:35px;box-shadow:0 6px 20px #0f1b3d33;display:flex;flex-direction:column;gap:20px">
+        <!-- Category Tabs -->
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <?php 
+            $tabs = ['klaim' => 'Pengajuan Klaim', 'laporan' => 'Pelaporan Barang', 'chat' => 'Pesan Chat'];
+            foreach ($tabs as $key => $lbl):
+                $active = ($filterTab === $key);
+            ?>
+                <a href="?tab=<?= $key ?>&status=<?= e($filterStatus) ?>" style="background:<?= $active ? '#fff' : 'transparent' ?>;color:<?= $active ? '#0f1b3d' : '#fff' ?>;border:<?= $active ? '0' : '1px solid rgba(255,255,255,0.2)' ?>;border-radius:12px;padding:12px 28px;font-weight:700;font-size:15px;text-decoration:none;transition:all .2s;box-shadow:<?= $active ? '0 3px 10px #0003' : 'none' ?>"><?= $lbl ?></a>
+            <?php endforeach; ?>
         </div>
-        <div>
-            <span class="notification-label">Belum Dibaca</span>
-            <strong><?= $unread ?></strong>
+
+        <!-- Sub Status Tabs -->
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,0.1);padding-top:20px">
+            <?php 
+            $statuses = ['semua' => 'Semua', 'dikirim' => 'Dikirim', 'diterima' => 'Diterima'];
+            foreach ($statuses as $stKey => $stLbl):
+                $stActive = ($filterStatus === $stKey);
+            ?>
+                <a href="?tab=<?= e($filterTab) ?>&status=<?= $stKey ?>" style="background:<?= $stActive ? 'rgba(255,255,255,0.15)' : 'transparent' ?>;color:#fff;border:1px solid rgba(255,255,255,0.15);border-radius:10px;padding:8px 20px;font-weight:600;font-size:13px;text-decoration:none"><?= $stLbl ?></a>
+            <?php endforeach; ?>
         </div>
     </div>
 
     <?php if ($rows): ?>
-
-        <div class="notification-toolbar">
-            <h2>Daftar Notifikasi</h2>
-
-            <form method="post">
-                <?= csrf_field() ?>
-                <input type="hidden" name="action" value="read_all">
-                <button class="gray sm" type="submit">
-                    Tandai Semua Dibaca
-                </button>
-            </form>
+        <div style="display:flex;flex-direction:column;gap:24px">
+            <?php foreach ($rows as $row): ?>
+                <div style="background:#0f1b3d;color:#fff;border-radius:16px;padding:24px 28px;box-shadow:0 6px 20px #0f1b3d33">
+                    <div style="font-size:12px;color:#94a3b8;margin-bottom:6px;font-weight:500"><?= date('H.i', strtotime($row['dibuat_pada'])) ?></div>
+                    <h3 style="margin:0 0 16px 0;font-size:20px;font-weight:700;letter-spacing:.5px;color:#fff"><?= e($row['judul']) ?></h3>
+                    
+                    <div style="background:#17223b;border:1px solid #2a3754;border-radius:12px;padding:18px 20px;color:#e2e8f0;font-size:14px;line-height:1.6">
+                        <div style="font-size:11px;color:#94a3b8;text-transform:uppercase;margin-bottom:6px;letter-spacing:.5px">Deskripsi</div>
+                        <?= nl2br(e($row['pesan'])) ?>
+                    </div>
+                </div>
+            <?php endforeach; ?>
         </div>
-
-        <div class="wrap page-table">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Aktivitas</th>
-                        <th>Waktu</th>
-                        <th>Status</th>
-                        <th>Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($rows as $row): ?>
-                        <tr class="<?= !$row['dibaca_pada'] ? 'notice-unread' : '' ?>">
-                            <td>
-                                <div class="notice-title">
-                                    <?= e($row['judul']) ?>
-                                </div>
-                                <div class="notice-message">
-                                    <?= e($row['pesan']) ?>
-                                </div>
-                            </td>
-
-                            <td>
-                                <?= e(date(
-                                    'd/m/Y H:i',
-                                    strtotime($row['dibuat_pada'])
-                                )) ?>
-                            </td>
-
-                            <td>
-                                <?php if ($row['dibaca_pada']): ?>
-                                    <span class="notice-status read">
-                                        Dibaca
-                                    </span>
-                                <?php else: ?>
-                                    <span class="notice-status unread">
-                                        Belum dibaca
-                                    </span>
-                                <?php endif; ?>
-                            </td>
-
-                            <td>
-                                <?php if (!$row['dibaca_pada']): ?>
-                                    <form method="post">
-                                        <?= csrf_field() ?>
-                                        <input type="hidden" name="action" value="read">
-                                        <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
-                                        <button class="sm" type="submit">
-                                            Buka
-                                        </button>
-                                    </form>
-                                <?php elseif ($row['url']): ?>
-                                    <a class="btn sm out"
-                                       href="<?= e($row['url']) ?>">
-                                        Buka
-                                    </a>
-                                <?php else: ?>
-                                    <span class="muted-text">-</span>
-                                <?php endif; ?>
-                            </td>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
-
     <?php else: ?>
-
-        <div class="panel empty-state">
+        <div class="panel empty-state" style="margin-top:28px">
             <h3>Belum Ada Notifikasi</h3>
-            <p>
-                Notifikasi aktivitas akun Anda akan ditampilkan di sini.
-            </p>
+            <p>Notifikasi aktivitas akun Anda akan ditampilkan di sini.</p>
         </div>
-
     <?php endif; ?>
 </section>
 

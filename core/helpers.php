@@ -92,6 +92,17 @@ function unread_notifications() {
     return (int)$statement->fetchColumn();
 }
 
+function recent_notifications() {
+    if (!user()) {
+        return [];
+    }
+    $statement = $GLOBALS['pdo']->prepare(
+        'SELECT id,judul,pesan,url,dibuat_pada,dibaca_pada FROM notifikasi WHERE user_id=? ORDER BY dibuat_pada DESC LIMIT 5'
+    );
+    $statement->execute([user()['id']]);
+    return $statement->fetchAll();
+}
+
 function unread_chat_messages() {
     if (!user() || user()['role'] !== 'pengguna') {
         return 0;

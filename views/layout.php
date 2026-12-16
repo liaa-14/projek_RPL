@@ -34,27 +34,61 @@ function head($judul, $v = 'bar', $pageClass = '') {
 <a class="keluar" href="<?= BASE ?>/logout.php">Keluar</a></aside><main>
 <?php elseif ($v === 'float' || ($currentUser && !$isAdmin)): ?>
 <?php if (!in_array($pageClass, ['login', 'register'], true)): ?>
-<div class="fnav"><a class="flogo" href="<?= BASE ?>/index.php"><?= fc() ?></a>
+<div class="fnav"><a class="flogo" href="<?= BASE ?>/pengguna/index.php">FindCampus</a>
 <nav>
 <?php if ($currentUser): ?>
 <a class="<?= $currentPage === 'index.php' && empty($_GET['cari']) ? 'on' : '' ?>" href="<?= BASE ?>/pengguna/index.php">Beranda</a>
-<a class="<?= $currentPage === 'form.php' && empty($_GET['cari']) ? 'on' : '' ?>" href="<?= BASE ?>/pengguna/form.php">Lapor Barang</a>
+<a class="<?= $currentPage === 'form.php' ? 'on' : '' ?>" href="<?= BASE ?>/pengguna/form.php">Lapor Barang</a>
 <a class="<?= $currentPage === 'cari.php' ? 'on' : '' ?>" href="<?= BASE ?>/pengguna/cari.php">Cari Barang</a>
 <a class="<?= $currentPage === 'riwayat.php' ? 'on' : '' ?>" href="<?= BASE ?>/pengguna/riwayat.php">Riwayat</a>
-<a class="<?= $currentPage === 'notifikasi.php' ? 'on' : '' ?>" href="<?= BASE ?>/notifikasi.php">&#128276; Notifikasi<?= $unread ? ' (' . (int)$unread . ')' : '' ?></a>
-<a class="<?= $currentPage === 'chat.php' ? 'on' : '' ?>" href="<?= BASE ?>/chat.php">Chat (<?= (int)$unreadChat ?>)</a>
-<?php else: ?><a href="<?= BASE ?>/index.php#tentang">Tentang</a><a href="<?= BASE ?>/index.php#cara">Cara Memulai</a><a href="<?= BASE ?>/index.php#kontak">Bantuan &amp; Kontak</a><?php endif; ?></nav>
+<?php else: ?><a href="<?= BASE ?>/index.php#tentang">Tentang</a><a href="<?= BASE ?>/index.php#cara">Cara Memulai</a><a href="<?= BASE ?>/index.php#kontak">Bantuan</a><?php endif; ?></nav>
 <?php if ($currentUser): ?>
-<details class="account-menu">
-<summary class="fprof"><span>Profil Pengguna</span><b class="av2"><?= e(inisial($currentUser['nama'])) ?></b></summary>
-<div class="account-popover">
-<span class="account-label">Keterangan Akun</span>
-<strong><?= e($currentUser['nama']) ?></strong>
-<span><?= e($currentUser['email'] ?? '') ?></span>
-<span class="account-role">Pengguna FindCampus</span>
-<a href="<?= BASE ?>/logout.php">Keluar</a>
+<div style="display:flex;align-items:center;gap:20px">
+    <details class="account-menu" style="position:relative">
+    <summary class="fprof" style="list-style:none;cursor:pointer;display:flex;align-items:center">
+        <span style="position:relative;display:inline-flex;align-items:center;color:#fff">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <?= $unread ? '<span style="position:absolute;top:-2px;right:-2px;background:#ef4444;color:#fff;font-size:10px;font-weight:700;padding:2px 5px;border-radius:99px">' . (int)$unread . '</span>' : '' ?>
+        </span>
+    </summary>
+    <div class="account-popover" style="width:380px;background:#0f1b3d;color:#fff;padding:22px;border-radius:16px;right:-40px">
+        <?php $recentNotices = recent_notifications(); ?>
+        <?php if ($recentNotices): ?>
+            <div style="display:flex;flex-direction:column;gap:16px">
+                <?php foreach ($recentNotices as $n): ?>
+                    <a href="<?= BASE ?>/notifikasi.php" style="color:#fff;text-decoration:none;display:block;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:12px">
+                        <div style="font-size:11px;color:#94a3b8;margin-bottom:3px"><?= date('H.i', strtotime($n['dibuat_pada'])) ?></div>
+                        <div style="font-size:14px;font-weight:600;line-height:1.4"><?= e($n['judul']) ?></div>
+                    </a>
+                <?php endforeach; ?>
+            </div>
+            <div style="text-align:center;margin-top:18px">
+                <a href="<?= BASE ?>/notifikasi.php" style="color:#60a5fa;font-weight:600;font-size:13px;text-decoration:none">Lihat Selengkapnya</a>
+            </div>
+        <?php else: ?>
+            <div style="text-align:center;color:#94a3b8;padding:20px 0">Tidak ada notifikasi baru.</div>
+        <?php endif; ?>
+    </div>
+    </details>
+
+    <a href="<?= BASE ?>/chat.php" style="color:#fff;text-decoration:none;position:relative;display:inline-flex;align-items:center">
+        <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <?= $unreadChat ? '<span style="position:absolute;top:-2px;right:-2px;background:#ef4444;color:#fff;font-size:10px;font-weight:700;padding:2px 5px;border-radius:99px">' . (int)$unreadChat . '</span>' : '' ?>
+    </a>
+
+    <details class="account-menu" style="position:relative">
+    <summary class="fprof" style="list-style:none;cursor:pointer;display:flex;align-items:center">
+        <span style="display:flex;align-items:center;gap:10px;color:#fff;font-weight:600">Profile <b class="av2"><?= e(inisial($currentUser['nama'])) ?></b></span>
+    </summary>
+    <div style="position:absolute;right:0;top:100%;margin-top:15px;background:#0f1b3d;color:#fff;border-radius:12px;padding:16px;box-shadow:0 10px 30px #0002;min-width:240px;border:1px solid #2a3754;z-index:1000">
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+            <b class="av2" style="background:#fff;color:var(--navy)"><?= e(inisial($currentUser['nama'])) ?></b>
+            <strong style="font-size:14px"><?= e($currentUser['nama']) ?></strong>
+        </div>
+        <a href="<?= BASE ?>/logout.php" style="display:block;padding:8px;background:rgba(255,255,255,0.1);color:#fff;text-align:center;border-radius:8px;text-decoration:none;font-weight:600;font-size:13px">Keluar</a>
+    </div>
+    </details>
 </div>
-</details>
 <?php else: ?><a class="fbtn" href="<?= BASE ?>/login.php">Masuk</a><?php endif; ?></div>
 <?php endif; ?>
 <main class="web">
