@@ -438,6 +438,48 @@ ALTER TABLE `users`
 --
 ALTER TABLE `verifikasi_pengguna`
   ADD CONSTRAINT `fk_verifikasi_pengguna_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE;
+
+-- Data demo laporan tersedia untuk akun pengguna yang tercantum pada dump ini.
+INSERT INTO `laporan_barang`
+  (`user_id`,`jenis`,`nama_barang`,`kategori`,`deskripsi`,`lokasi`,`tanggal_kejadian`,`status`)
+SELECT u.`id`,'temuan','Tumbler Stainless Biru','Elektronik dan gadget',
+  'Tumbler stainless warna biru navy dengan tutup hitam dan stiker gunung kecil di bagian bawah. Barang ditemukan dalam keadaan baik.',
+  'Gedung Kuliah 2, lantai 1, area tempat duduk','2026-12-15','diterima'
+FROM `users` u WHERE u.`email`='penemu@gmail.com' AND u.`role`='pengguna';
+
+INSERT INTO `laporan_barang`
+  (`user_id`,`jenis`,`nama_barang`,`kategori`,`deskripsi`,`lokasi`,`tanggal_kejadian`,`status`)
+SELECT u.`id`,'temuan','Dompet Cokelat','Dompet dan uang',
+  'Dompet lipat berbahan kulit sintetis warna cokelat. Isi dan ciri khusus tidak dicantumkan agar dapat dipakai untuk verifikasi klaim.',
+  'Perpustakaan pusat, lantai 2, meja baca dekat jendela','2026-12-14','diterima'
+FROM `users` u WHERE u.`email`='pencari@gmail.com' AND u.`role`='pengguna';
+
+INSERT INTO `laporan_barang`
+  (`user_id`,`jenis`,`nama_barang`,`kategori`,`deskripsi`,`lokasi`,`tanggal_kejadian`,`status`)
+SELECT u.`id`,'temuan','Earbuds Putih','Elektronik dan gadget',
+  'Sepasang earbuds putih dalam wadah pengisi daya putih dengan satu goresan tipis pada sisi kanan wadah.',
+  'Gedung GIK, lantai 2, dekat ruang diskusi','2026-12-13','diterima'
+FROM `users` u WHERE u.`email`='penemu@gmail.com' AND u.`role`='pengguna';
+
+INSERT INTO `percakapan` (`laporan_id`,`user1_id`,`user2_id`)
+SELECT r.`id`,LEAST(r.`user_id`,u.`id`),GREATEST(r.`user_id`,u.`id`)
+FROM `laporan_barang` r
+JOIN `users` u ON u.`email`='pencari@gmail.com' AND u.`role`='pengguna'
+WHERE r.`nama_barang`='Tumbler Stainless Biru' AND r.`user_id`<>u.`id`;
+
+INSERT INTO `pesan_chat` (`percakapan_id`,`pengirim_id`,`isi`)
+SELECT c.`id`,u.`id`,'Halo, saya ingin memastikan apakah tumbler yang ditemukan memiliki ciri yang cocok dengan barang saya.'
+FROM `percakapan` c
+JOIN `laporan_barang` r ON r.`id`=c.`laporan_id`
+JOIN `users` u ON u.`email`='pencari@gmail.com' AND u.`role`='pengguna'
+WHERE r.`nama_barang`='Tumbler Stainless Biru';
+
+INSERT INTO `pesan_chat` (`percakapan_id`,`pengirim_id`,`isi`)
+SELECT c.`id`,u.`id`,'Boleh jelaskan satu ciri khusus yang tidak tertulis di deskripsi? Saya akan cocokkan sebelum proses klaim.'
+FROM `percakapan` c
+JOIN `laporan_barang` r ON r.`id`=c.`laporan_id`
+JOIN `users` u ON u.`email`='penemu@gmail.com' AND u.`role`='pengguna'
+WHERE r.`nama_barang`='Tumbler Stainless Biru';
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;

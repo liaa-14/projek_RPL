@@ -98,3 +98,81 @@ ALTER TABLE kartu_identitas MODIFY COLUMN tanggal_terbit DATE NULL;
 
 INSERT IGNORE INTO users (nama,email,password_hash,role)
 VALUES ('Administrator','admin@unila.ac.id','$2y$12$wnJFS9.Ihzd5UmNth96rvuwn0MfSvL3bfH4YwTxitVZQ5Hes1q5wC','admin');
+
+-- Contoh laporan tersedia untuk dua akun demo yang sudah ada.
+INSERT INTO laporan_barang
+  (user_id,jenis,nama_barang,kategori,deskripsi,lokasi,tanggal_kejadian,status)
+SELECT u.id,'temuan','Tumbler Stainless Biru','Elektronik dan gadget',
+  'Tumbler stainless warna biru navy dengan tutup hitam dan stiker gunung kecil di bagian bawah. Barang ditemukan dalam keadaan baik.',
+  'Gedung Kuliah 2, lantai 1, area tempat duduk', '2026-12-15','diterima'
+FROM users u
+WHERE u.email='penemu@gmail.com' AND u.role='pengguna'
+  AND NOT EXISTS (
+    SELECT 1 FROM laporan_barang r
+    WHERE r.user_id=u.id AND r.nama_barang='Tumbler Stainless Biru'
+  );
+
+INSERT INTO laporan_barang
+  (user_id,jenis,nama_barang,kategori,deskripsi,lokasi,tanggal_kejadian,status)
+SELECT u.id,'temuan','Dompet Cokelat','Dompet dan uang',
+  'Dompet lipat berbahan kulit sintetis warna cokelat. Isi dan ciri khusus tidak dicantumkan agar dapat dipakai untuk verifikasi klaim.',
+  'Perpustakaan pusat, lantai 2, meja baca dekat jendela', '2026-12-14','diterima'
+FROM users u
+WHERE u.email='pencari@gmail.com' AND u.role='pengguna'
+  AND NOT EXISTS (
+    SELECT 1 FROM laporan_barang r
+    WHERE r.user_id=u.id AND r.nama_barang='Dompet Cokelat'
+  );
+
+INSERT INTO laporan_barang
+  (user_id,jenis,nama_barang,kategori,deskripsi,lokasi,tanggal_kejadian,status)
+SELECT u.id,'temuan','Earbuds Putih','Elektronik dan gadget',
+  'Sepasang earbuds putih dalam wadah pengisi daya putih dengan satu goresan tipis pada sisi kanan wadah.',
+  'Gedung GIK, lantai 2, dekat ruang diskusi', '2026-12-13','diterima'
+FROM users u
+WHERE u.email='penemu@gmail.com' AND u.role='pengguna'
+  AND NOT EXISTS (
+    SELECT 1 FROM laporan_barang r
+    WHERE r.user_id=u.id AND r.nama_barang='Earbuds Putih'
+  );
+
+INSERT INTO percakapan (laporan_id,user1_id,user2_id)
+SELECT r.id,LEAST(r.user_id,u.id),GREATEST(r.user_id,u.id)
+FROM laporan_barang r
+JOIN users owner ON owner.id=r.user_id
+  AND owner.email='penemu@gmail.com' AND owner.role='pengguna'
+JOIN users u ON u.email='pencari@gmail.com' AND u.role='pengguna'
+WHERE r.nama_barang='Tumbler Stainless Biru'
+  AND r.user_id<>u.id
+  AND NOT EXISTS (
+    SELECT 1 FROM percakapan c
+    WHERE c.laporan_id=r.id
+      AND c.user1_id=LEAST(r.user_id,u.id)
+      AND c.user2_id=GREATEST(r.user_id,u.id)
+  );
+
+INSERT INTO pesan_chat (percakapan_id,pengirim_id,isi)
+SELECT c.id,u.id,'Halo, saya ingin memastikan apakah tumbler yang ditemukan memiliki ciri yang cocok dengan barang saya.'
+FROM percakapan c
+JOIN laporan_barang r ON r.id=c.laporan_id
+JOIN users owner ON owner.id=r.user_id
+  AND owner.email='penemu@gmail.com' AND owner.role='pengguna'
+JOIN users u ON u.email='pencari@gmail.com' AND u.role='pengguna'
+WHERE r.nama_barang='Tumbler Stainless Biru'
+  AND NOT EXISTS (
+    SELECT 1 FROM pesan_chat m
+    WHERE m.percakapan_id=c.id AND m.isi='Halo, saya ingin memastikan apakah tumbler yang ditemukan memiliki ciri yang cocok dengan barang saya.'
+  );
+
+INSERT INTO pesan_chat (percakapan_id,pengirim_id,isi)
+SELECT c.id,u.id,'Boleh jelaskan satu ciri khusus yang tidak tertulis di deskripsi? Saya akan cocokkan sebelum proses klaim.'
+FROM percakapan c
+JOIN laporan_barang r ON r.id=c.laporan_id
+JOIN users owner ON owner.id=r.user_id
+  AND owner.email='penemu@gmail.com' AND owner.role='pengguna'
+JOIN users u ON u.email='penemu@gmail.com' AND u.role='pengguna'
+WHERE r.nama_barang='Tumbler Stainless Biru'
+  AND NOT EXISTS (
+    SELECT 1 FROM pesan_chat m
+    WHERE m.percakapan_id=c.id AND m.isi='Boleh jelaskan satu ciri khusus yang tidak tertulis di deskripsi? Saya akan cocokkan sebelum proses klaim.'
+  );

@@ -13,7 +13,7 @@ Sistem pelaporan barang hilang/temuan dan klaim untuk civitas kampus. Aplikasi m
 ## Memperbarui database lama
 1. Cadangkan database terlebih dahulu; jangan hapus database lama.
 2. Saat aplikasi dibuka, FindCampus otomatis menambahkan tabel/index fitur yang belum ada dan mempertahankan data lama. Pengguna database harus memiliki izin `CREATE` dan `ALTER`.
-3. Jika muncul pesan bahwa pembaruan otomatis gagal, pilih database `unila_id` di phpMyAdmin lalu jalankan `database/migration.sql` satu kali menggunakan akun database yang memiliki izin tersebut.
+3. Jika muncul pesan bahwa pembaruan otomatis gagal, pilih database `unila_id` di phpMyAdmin lalu jalankan `database/migration.sql` menggunakan akun database yang memiliki izin tersebut. Skrip ini juga menambahkan laporan dan contoh percakapan untuk akun demo `penemu@gmail.com` dan `pencari@gmail.com` jika akun tersebut tersedia.
 4. Tabel `civitas`, `kartu_identitas`, pengguna, laporan, dan klaim yang sudah ada tidak dihapus atau ditimpa.
 
 ## Alur aplikasi

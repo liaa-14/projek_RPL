@@ -803,40 +803,40 @@ body.inner:has(.report-page) {
 
 /* Container halaman */
 .report-page {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 35px 24px 60px;
+    max-width: none;
+    margin: 0;
+    padding: 12px 0 0;
 }
 
 /* Heading */
 .report-heading {
-    margin: 20px 0 28px;
+    margin: 0 0 26px;
 }
 
 .report-heading h1 {
     color: #101a35;
-    font-size: clamp(28px, 4vw, 39px);
+    font-size: 30px;
     font-weight: 700;
-    letter-spacing: 1.5px;
-    margin: 0 0 8px;
+    letter-spacing: -.6px;
+    margin: 0 0 9px;
 }
 
 .report-heading p {
-    color: #263f78;
-    font-size: 13px;
-    line-height: 1.6;
-    font-weight: 600;
-    letter-spacing: .5px;
+    color: var(--mut);
+    font-size: 14px;
+    line-height: 1.7;
+    font-weight: 400;
+    letter-spacing: 0;
     margin: 0;
 }
 
 /* Panel utama */
 .report-panel {
-    background: rgba(255,255,255,.82);
-    border: 1px solid rgba(20,35,70,.12);
-    border-radius: 14px;
+    background: #fff;
+    border: 1px solid #e8edf5;
+    border-radius: 12px;
     padding: 28px;
-    box-shadow: 0 4px 12px rgba(15,27,61,.12);
+    box-shadow: 0 4px 15px #1e3a8a0b;
 }
 
 /* Layout dua kolom */
@@ -863,7 +863,7 @@ body.inner:has(.report-page) {
     background: #101a35;
     color: #fff;
     border: 1px solid #101a35;
-    border-radius: 7px;
+    border-radius: 9px;
     padding: 10px 18px;
     font-size: 12px;
     font-weight: 600;
@@ -871,8 +871,8 @@ body.inner:has(.report-page) {
 }
 
 .report-type-btn.active {
-    background: #263f78;
-    border-color: #263f78;
+    background: var(--sky);
+    border-color: var(--sky);
 }
 
 /* Form field */
@@ -906,7 +906,7 @@ body.inner:has(.report-page) {
     padding: 11px 12px;
     color: #101a35;
     font-family: inherit;
-    font-size: 12px;
+    font-size: 13px;
     box-sizing: border-box;
 }
 
@@ -993,7 +993,7 @@ body.inner:has(.report-page) {
     width: 100%;
     aspect-ratio: 1 / .88;
     max-height: 300px;
-    background: #101a35;
+    background: #f8faff;
     border: 4px solid #e7edf5;
     border-radius: 7px;
     display: flex;
@@ -1001,7 +1001,7 @@ body.inner:has(.report-page) {
     justify-content: center;
     overflow: hidden;
     box-sizing: border-box;
-    color: #aab6cc;
+    color: var(--mut);
     font-size: 11px;
 }
 
@@ -1047,7 +1047,7 @@ body.inner:has(.report-page) {
 
 /* Catatan */
 .report-note {
-    color: #263f78;
+    color: var(--mut);
     font-size: 10px;
     line-height: 1.6;
     font-weight: 600;
@@ -1071,7 +1071,7 @@ body.inner:has(.report-page) {
     min-width: 110px;
     padding: 11px 18px;
     border-radius: 8px;
-    background: #101a35;
+    background: var(--navy);
     color: #fff;
     text-decoration: none;
     border: 0;
@@ -1083,13 +1083,13 @@ body.inner:has(.report-page) {
 
 .report-cancel:hover,
 .report-submit:hover {
-    background: #263f78;
+    background: var(--ink);
 }
 
 /* Responsif */
 @media (max-width: 760px) {
     .report-page {
-        padding: 25px 14px 45px;
+        padding: 12px 0 0;
     }
 
     .report-panel {
@@ -1114,6 +1114,119 @@ body.inner:has(.report-page) {
         flex: 1;
     }
 }
+
+    .fnav nav a.on {
+        color: #fff;
+        background: rgba(18, 164, 234, .22);
+        box-shadow: 0 0 0 1px rgba(88, 197, 237, .45);
+    }
+
+    .account-menu {
+        position: relative;
+        flex: none;
+    }
+
+    .account-menu > summary {
+        list-style: none;
+        cursor: pointer;
+        gap: 9px;
+    }
+
+    .account-menu > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .account-menu > summary::after {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-right: 1.5px solid currentColor;
+        border-bottom: 1.5px solid currentColor;
+        transform: rotate(45deg) translateY(-2px);
+    }
+
+    .account-menu[open] > summary::after {
+        transform: rotate(225deg) translate(-1px, -1px);
+    }
+
+    .account-menu > summary:focus-visible {
+        outline: 2px solid #58c5ed;
+        outline-offset: 4px;
+        border-radius: 8px;
+    }
+
+    .account-popover {
+        position: absolute;
+        z-index: 20;
+        top: calc(100% + 12px);
+        right: 0;
+        width: min(280px, calc(100vw - 32px));
+        display: grid;
+        gap: 8px;
+        padding: 18px;
+        color: var(--ink);
+        background: #fff;
+        border: 1px solid #e8edf5;
+        border-radius: 12px;
+        box-shadow: 0 12px 30px rgba(15, 27, 61, .18);
+        animation: account-menu-in 160ms ease-out both;
+    }
+
+    .account-label {
+        color: var(--mut);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .7px;
+        text-transform: uppercase;
+    }
+
+    .account-popover strong {
+        font-size: 14px;
+    }
+
+    .account-popover > span:not(.account-label) {
+        color: var(--mut);
+        overflow-wrap: anywhere;
+    }
+
+    .account-popover .account-role {
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e8edf5;
+    }
+
+    .account-popover > a {
+        justify-self: start;
+        padding: 7px 12px;
+        color: #a32a1e;
+        background: #fff5f4;
+        border-radius: 8px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: background-color .2s ease, transform .2s ease;
+    }
+
+    .account-popover > a:hover {
+        background: #fde2e0;
+        transform: translateY(-1px);
+    }
+
+    @keyframes account-menu-in {
+        from {
+            opacity: 0;
+            transform: translateY(-4px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .account-popover {
+            animation: none;
+        }
+    }
 
 /* Public landing page */
 body.pub.landing {

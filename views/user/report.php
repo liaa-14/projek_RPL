@@ -1,14 +1,13 @@
 <?php
-head('Laporkan Barang');
+head('Laporkan Barang', 'float');
 ?>
 
-<section class="report-page">
+<section class="report-page page-section">
 
-    <div class="report-heading">
+    <div class="report-heading page-heading">
         <h1>Buat Laporan Barang</h1>
         <p>
             Lengkapi Informasi Barang Secara Detail Agar
-            <br>
             Lebih Mudah Ditemukan Dan Diverifikasi.
         </p>
     </div>
@@ -17,7 +16,7 @@ head('Laporkan Barang');
         <div class="err"><?= e($err) ?></div>
     <?php endif; ?>
 
-    <div class="report-panel">
+    <div class="report-panel page-panel">
 
         <form method="post" enctype="multipart/form-data" id="reportForm">
             <?= csrf_field() ?>

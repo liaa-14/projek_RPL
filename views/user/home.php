@@ -12,7 +12,7 @@ head('Beranda', 'float'); ?>
 <div class="dcard"><h4>Klaim Diterima</h4><span class="n"><?= (int)$count['klaim_diterima'] ?></span><p>Klaim yang sudah disetujui.</p></div>
 </div>
 <p style="margin-top:30px"><a class="btn" href="form.php">+ Laporkan barang</a> <a class="btn out" href="riwayat.php">Lihat riwayat</a></p></section>
-<section class="sec"><div class="chead"><h2>Laporan Barang</h2>
+<section class="sec" id="laporan-barang"><div class="chead"><h2>Laporan Barang</h2>
 <form method="get" class="filter-inline"><input type="hidden" name="q" value="<?= e($q) ?>">
 <select name="jenis" onchange="this.form.submit()"><?php foreach (['semua'=>'Semua jenis','hilang'=>'Hilang','temuan'=>'Temuan'] as $value=>$label) echo '<option value="' . e($value) . '"' . ($jenis===$value?' selected':'') . '>' . e($label) . '</option>'; ?></select>
 <select name="kategori" onchange="this.form.submit()"><?php echo '<option value="semua"' . ($kategori==='semua'?' selected':'') . '>Semua kategori</option>'; foreach ($kategoriOptions as $value=>$label) echo '<option value="' . e($value) . '"' . ($kategori===$value?' selected':'') . '>' . e($label) . '</option>'; ?></select></form></div>
