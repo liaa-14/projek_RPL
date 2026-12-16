@@ -9,6 +9,23 @@ CREATE TABLE IF NOT EXISTS verifikasi_pengguna (
   CONSTRAINT fk_verifikasi_pengguna_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+SET @fc_file_identitas_exists = (
+  SELECT COUNT(*)
+  FROM information_schema.columns
+  WHERE table_schema = DATABASE()
+    AND table_name = 'verifikasi_pengguna'
+    AND column_name = 'file_identitas'
+);
+
+SET @fc_file_identitas_sql = IF(
+  @fc_file_identitas_exists = 0,
+  'ALTER TABLE verifikasi_pengguna ADD COLUMN file_identitas VARCHAR(255) NULL AFTER status',
+  'SELECT 1'
+);
+
+PREPARE fc_file_identitas_stmt FROM @fc_file_identitas_sql;
+EXECUTE fc_file_identitas_stmt;
+DEALLOCATE PREPARE fc_file_identitas_stmt;
 -- Akun lama yang belum memiliki catatan status dipertahankan sebagai akun aktif.
 INSERT INTO verifikasi_pengguna (user_id,status)
 SELECT u.id,'disetujui' FROM users u
