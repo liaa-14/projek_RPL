@@ -93,9 +93,20 @@ $s = $pdo->prepare($sql);
 $s->execute($params);
 $rows = $s->fetchAll();
 
+$counts = $pdo->query('SELECT
+    COUNT(*) AS total,
+    SUM(x.status="menunggu") AS menunggu,
+    SUM(x.status="diterima" OR x.status="selesai") AS disetujui,
+    SUM(x.status="ditolak") AS ditolak
+    FROM '.$union.' x')->fetch();
+
 $selected = null;
 $selectedType = $_GET['tipe'] ?? '';
 $selectedId = (int)($_GET['id'] ?? 0);
+if ($selectedId < 1 && $rows) {
+    $selectedId = (int)$rows[0]['id'];
+    $selectedType = $rows[0]['tipe'];
+}
 if ($selectedId > 0 && in_array($selectedType,['laporan','klaim'],true)) {
     if ($selectedType === 'laporan') {
         $s = $pdo->prepare('SELECT r.id,r.nama_barang,r.jenis,r.kategori,r.deskripsi AS keterangan,r.lokasi,r.tanggal_kejadian,r.foto,NULL AS bukti,r.status,r.dibuat_pada,u.nama AS pengaju,u.email

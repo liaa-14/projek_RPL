@@ -41,4 +41,19 @@ $s = $pdo->prepare('SELECT * FROM '.$union.' x'.$condition.' ORDER BY x.dibuat_p
 $s->execute($params);
 $rows = $s->fetchAll();
 
+$selected = null;
+$selectedType = $_GET['tipe'] ?? '';
+$selectedId = (int)($_GET['id'] ?? 0);
+if ($selectedId > 0 && in_array($selectedType, ['laporan','klaim'], true)) {
+    if ($selectedType === 'laporan') {
+        $detail = $pdo->prepare('SELECT r.id,r.nama_barang,r.jenis,r.kategori,r.deskripsi AS keterangan,r.lokasi,r.tanggal_kejadian,r.foto,NULL AS bukti,r.status,r.dibuat_pada,u.nama AS pengguna,u.email
+            FROM laporan_barang r JOIN users u ON u.id=r.user_id WHERE r.id=?');
+    } else {
+        $detail = $pdo->prepare('SELECT c.id,r.nama_barang,r.jenis,r.kategori,c.alasan AS keterangan,r.lokasi,r.tanggal_kejadian,r.foto,c.bukti,c.status,c.dibuat_pada,u.nama AS pengguna,u.email
+            FROM klaim c JOIN laporan_barang r ON r.id=c.laporan_id JOIN users u ON u.id=c.user_id WHERE c.id=?');
+    }
+    $detail->execute([$selectedId]);
+    $selected = $detail->fetch();
+}
+
 require dirname(__DIR__) . '/views/admin/history.php';

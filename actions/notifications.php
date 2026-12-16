@@ -2,6 +2,17 @@
 <?php
 require dirname(__DIR__) . '/config.php';
 $u = need();
+$isAdmin = $u['role'] === 'admin';
+$notificationPath = $isAdmin ? '/admin/notifikasi.php' : '/notifikasi.php';
+$isAdminRoute = basename(dirname($_SERVER['SCRIPT_NAME'])) === 'admin';
+
+if ($isAdmin && !$isAdminRoute) {
+    go($notificationPath);
+}
+if ($isAdminRoute && !$isAdmin) {
+    http_response_code(403);
+    die('Akses ditolak.');
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
@@ -14,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             WHERE user_id=? AND dibaca_pada IS NULL
         ');
         $s->execute([$u['id']]);
-        go('/notifikasi.php');
+        go($notificationPath);
     }
 
     if ($action === 'read') {
@@ -47,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             go($url);
         }
 
-        go('/notifikasi.php');
+        go($notificationPath);
     }
 
     http_response_code(400);

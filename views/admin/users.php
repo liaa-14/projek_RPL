@@ -2,19 +2,17 @@
 head('Verifikasi Pengguna'); ?>
 <h1>Verifikasi Pengguna Baru</h1><p class="sub">Tinjau dan setujui akun sebelum pengguna mengirim laporan atau klaim.</p>
 <?php if (isset($_GET['pesan'])): ?><div class="ok">Status pengguna berhasil diperbarui.</div><?php endif; ?>
-<div class="stats">
-<div class="stat"><div><i>☺</i><?= (int)$counts['total'] ?></div><span>Total pengguna</span></div>
-<div class="stat"><div><i>…</i><?= (int)$counts['menunggu'] ?></div><span>Menunggu</span></div>
-<div class="stat"><div><i>✓</i><?= (int)$counts['disetujui'] ?></div><span>Disetujui</span></div>
-<div class="stat"><div><i>!</i><?= (int)$counts['ditolak'] ?></div><span>Ditolak</span></div></div>
-<form class="nbar" method="get"><input name="q" value="<?= e($q) ?>" placeholder="Cari nama, email, atau nomor induk">
-<select name="status"><?php foreach (['menunggu'=>'Menunggu','disetujui'=>'Disetujui','ditolak'=>'Ditolak','semua'=>'Semua status'] as $value=>$label) echo '<option value="' . e($value) . '"' . ($status===$value?' selected':'') . '>' . e($label) . '</option>'; ?></select><button type="submit">Cari</button></form>
-<div class="split"><div class="wrap"><table><thead><tr><th>Nama</th><th>NPM / NIP / NIDN</th><th>Tanggal daftar</th><th>Status</th></tr></thead><tbody>
+<div class="stats admin-user-stats">
+<div class="stat"><strong><?= (int)$counts['total'] ?></strong><span>Total pendaftar</span></div>
+<div class="stat"><strong><?= (int)$counts['menunggu'] ?></strong><span>Menunggu</span></div>
+<div class="stat"><strong><?= (int)$counts['disetujui'] ?></strong><span>Disetujui</span></div>
+<div class="stat"><strong><?= (int)$counts['ditolak'] ?></strong><span>Ditolak</span></div></div>
+<div class="split admin-user-grid"><div class="card admin-user-list"><div class="admin-user-toolbar"><h2>Daftar Pendaftar</h2><form method="get" class="admin-user-filter"><input type="hidden" name="q" value="<?= e($q) ?>"><select name="status" aria-label="Status pengguna" onchange="this.form.submit()"><?php foreach (['semua'=>'Semua status','menunggu'=>'Menunggu','disetujui'=>'Disetujui','ditolak'=>'Ditolak'] as $value=>$label) echo '<option value="' . e($value) . '"' . ($status===$value?' selected':'') . '>' . e($label) . '</option>'; ?></select></form></div><form class="admin-user-search" method="get"><input type="hidden" name="status" value="<?= e($status) ?>"><input name="q" value="<?= e($q) ?>" placeholder="Cari nama, email, atau nomor induk"><button type="submit">Cari</button></form><div class="wrap"><table><thead><tr><th>Nama</th><th>NPM / NIP / NIDN</th><th>Tanggal daftar</th><th>Status</th></tr></thead><tbody>
 <?php foreach ($rows as $r): ?><tr class="<?= $selectedId===(int)$r['id']?'sel':'' ?>">
 <td><a href="?<?= http_build_query(['q'=>$q,'status'=>$status,'id'=>$r['id']]) ?>"><?= e($r['nama']) ?></a><small style="display:block;color:#556"><?= e($r['email']) ?></small></td>
 <td><?= e($r['nomor_induk'] ?? '-') ?></td><td><?= e(tgl($r['dibuat_pada'])) ?></td><td><?= tag($r['status_pengguna']) ?></td></tr>
 <?php endforeach; if (!$rows): ?><tr><td colspan="4">Tidak ada pengguna yang cocok.</td></tr><?php endif; ?>
-</tbody></table></div>
+</tbody></table></div></div>
 <aside class="detail-panel"><?php if ($selected): ?>
 <div class="dtop"><span class="av2"><?= e(inisial($selected['nama'])) ?></span><b><?= e($selected['nama']) ?></b><?= tag($selected['status_pengguna']) ?></div>
 <div class="dbody"><div class="dl"><span>Email</span><b><?= e($selected['email']) ?></b><span>Nomor induk</span><b><?= e($selected['nomor_induk'] ?? '-') ?></b><span>Status</span><b><?= e(ucfirst($selected['jenis'] ?? '-')) ?></b><span>Fakultas</span><b><?= e($selected['fakultas_unit'] ?? '-') ?></b><span>Daftar</span><b><?= e(tgl($selected['dibuat_pada'])) ?></b></div>

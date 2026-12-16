@@ -63,6 +63,9 @@ $counts = $pdo->query('SELECT
     FROM users u LEFT JOIN verifikasi_pengguna v ON v.user_id=u.id')->fetch();
 $selected = null;
 $selectedId = (int)($_GET['id'] ?? 0);
+if ($selectedId < 1 && $rows) {
+    $selectedId = (int)$rows[0]['id'];
+}
 if ($selectedId > 0) {
     $s = $pdo->prepare('SELECT u.id,u.nama,u.email,u.dibuat_pada,c.id AS civitas_id,c.nomor_induk,c.jenis,c.fakultas_unit,
         COALESCE(v.status,"menunggu") AS status_pengguna

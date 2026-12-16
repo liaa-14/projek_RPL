@@ -1,5 +1,42 @@
 <?php
-head('Notifikasi', 'float');
+head('Notifikasi', 'float', $isAdmin ? 'admin-notifications' : '');
+$isAdmin = $isAdmin ?? false;
+if ($isAdmin): ?>
+<section class="admin-notification-page">
+    <div class="admin-notification-heading">
+        <div>
+            <h1>Notifikasi Admin</h1>
+            <p class="sub">Pembaruan pendaftaran pengguna, laporan barang, dan klaim yang perlu ditinjau.</p>
+        </div>
+        <?php if ($unread): ?>
+            <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="read_all"><button class="admin-notification-read-all" type="submit">Tandai semua dibaca</button></form>
+        <?php endif; ?>
+    </div>
+
+    <?php if ($rows): ?>
+        <div class="admin-notification-list">
+            <?php foreach ($rows as $row): ?>
+                <form method="post" class="admin-notification-card <?= $row['dibaca_pada'] ? '' : 'is-unread' ?>">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="action" value="read">
+                    <input type="hidden" name="id" value="<?= (int)$row['id'] ?>">
+                    <button type="submit">
+                        <span class="admin-notification-meta"><?= date('d M Y · H.i', strtotime($row['dibuat_pada'])) ?><?= $row['dibaca_pada'] ? '' : ' · Baru' ?></span>
+                        <strong><?= e($row['judul']) ?></strong>
+                        <span class="admin-notification-message"><?= nl2br(e($row['pesan'])) ?></span>
+                        <span class="admin-notification-open">Buka pemberitahuan →</span>
+                    </button>
+                </form>
+            <?php endforeach; ?>
+        </div>
+    <?php else: ?>
+        <div class="admin-notification-empty-state">
+            <h2>Belum Ada Notifikasi</h2>
+            <p>Pembaruan pendaftaran pengguna, laporan, dan klaim akan muncul di sini.</p>
+        </div>
+    <?php endif; ?>
+</section>
+<?php else:
 $filterTab = input_text($_GET, 'tab', 'klaim');
 $filterStatus = input_text($_GET, 'status', 'semua');
 ?>
@@ -59,4 +96,5 @@ $filterStatus = input_text($_GET, 'status', 'semua');
     <?php endif; ?>
 </section>
 
+<?php endif; ?>
 <?php foot(); ?>

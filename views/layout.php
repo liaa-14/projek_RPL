@@ -25,8 +25,13 @@ function head($judul, $v = 'bar', $pageClass = '') {
 <a class="login-brand" href="<?= BASE ?>/index.php"><?= fc() ?></a>
 <?php endif; ?>
 <?php if ($isAdmin): ?>
-<header class="atop"><a class="alogo" href="<?= BASE ?>/admin/index.php"><i></i>FindCampus</a><span class="ttl">Panel Admin</span>
-<span class="who"><a href="<?= BASE ?>/notifikasi.php">&#128276; Notifikasi (<?= $unread ?>)</a> Admin <b class="av2"><?= e(inisial($currentUser['nama'])) ?></b></span></header>
+<header class="atop"><a class="alogo" href="<?= BASE ?>/admin/index.php"><span class="alogo-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><circle cx="13.5" cy="13.5" r="9" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l7 7M8.5 16h10M10 15.5v-5l3.5-2.5 3.5 2.5v5M12 15.5v-2h3v2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>FindCampus</a><span class="ttl">Panel Admin</span>
+<span class="who"><details class="admin-notification-menu"><summary aria-label="Notifikasi admin"><svg width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><?php if ($unread): ?><span class="admin-notification-count"><?= $unread ?></span><?php endif; ?></summary>
+<div class="admin-notification-popover"><?php $adminRecentNotices = recent_notifications(); ?>
+<?php if ($adminRecentNotices): ?><div class="admin-notification-recent"><?php foreach ($adminRecentNotices as $notice): ?>
+<form method="post" action="<?= BASE ?>/admin/notifikasi.php"><?= csrf_field() ?><input type="hidden" name="action" value="read"><input type="hidden" name="id" value="<?= (int)$notice['id'] ?>"><button type="submit" class="<?= $notice['dibaca_pada'] ? '' : 'unread' ?>"><small><?= date('d M, H.i', strtotime($notice['dibuat_pada'])) ?></small><strong><?= e($notice['judul']) ?></strong></button></form>
+<?php endforeach; ?></div><?php else: ?><p class="admin-notification-empty">Belum ada notifikasi.</p><?php endif; ?>
+<a class="admin-notification-all" href="<?= BASE ?>/admin/notifikasi.php">Lihat semua notifikasi</a></div></details><span>Admin</span><b class="av2"><?= e(inisial($currentUser['nama'])) ?></b></span></header>
 <div class="shell"><aside>
 <?php foreach ([['index.php', 'Beranda'], ['verifikasi.php', 'Verifikasi Pengajuan/Klaim'], ['pengguna.php', 'Verifikasi Pengguna'], ['statistik.php', 'Dashboard Statistik'], ['riwayat.php', 'Riwayat Pengajuan'], ['arsip.php', 'Arsip Laporan']] as $menu) {
     echo '<a class="' . ($currentPage === $menu[0] ? 'on' : '') . '" href="' . BASE . '/admin/' . $menu[0] . '">' . $menu[1] . '</a>';

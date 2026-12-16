@@ -612,6 +612,56 @@ main.web {
     padding: 36px 24px 60px;
 }
 
+/* Konsistensi konten panel admin */
+body.adm .shell main {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 28px 32px 36px;
+}
+
+body.adm .page-section {
+    padding-top: 0;
+}
+
+body.adm .page-heading {
+    margin-bottom: 18px;
+}
+
+body.adm .page-heading h1 {
+    font-size: 24px;
+    letter-spacing: 0;
+    margin-bottom: 4px;
+}
+
+body.adm .page-heading .lead {
+    max-width: none;
+    margin-bottom: 16px;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+body.adm .archive-section {
+    background: #fff;
+    border: 1px solid #e8edf5;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 18px;
+}
+
+body.adm .archive-section .chead {
+    margin-bottom: 10px;
+}
+
+body.adm .archive-section .chead h2 {
+    font-size: 15px;
+}
+
+body.adm .archive-section .wrap table th {
+    background: #1e3a8a;
+    color: #fff;
+}
+
 main.web h1 {
     color: #101a35;
     font-size: clamp(27px, 4vw, 38px);
@@ -777,6 +827,10 @@ main.web .ok {
 @media (max-width: 700px) {
     main.web {
         padding: 24px 12px 45px;
+    }
+
+    body.adm .shell main {
+        padding: 24px 12px 36px;
     }
 
     main.web .panel {
