@@ -38,8 +38,8 @@ function head($judul, $v = 'bar', $pageClass = '') {
 <nav>
 <?php if ($currentUser): ?>
 <a class="<?= $currentPage === 'index.php' && empty($_GET['cari']) ? 'on' : '' ?>" href="<?= BASE ?>/pengguna/index.php">Beranda</a>
-<a class="<?= $currentPage === 'form.php' ? 'on' : '' ?>" href="<?= BASE ?>/pengguna/form.php">Lapor Barang</a>
-<a class="<?= !empty($_GET['cari']) ? 'on' : '' ?>" href="<?= BASE ?>/pengguna/index.php?cari=1#laporan-barang">Cari Barang</a>
+<a class="<?= $currentPage === 'form.php' && empty($_GET['cari']) ? 'on' : '' ?>" href="<?= BASE ?>/pengguna/form.php">Lapor Barang</a>
+<a class="<?= $currentPage === 'cari.php' ? 'on' : '' ?>" href="<?= BASE ?>/pengguna/cari.php">Cari Barang</a>
 <a class="<?= $currentPage === 'riwayat.php' ? 'on' : '' ?>" href="<?= BASE ?>/pengguna/riwayat.php">Riwayat</a>
 <a class="<?= $currentPage === 'notifikasi.php' ? 'on' : '' ?>" href="<?= BASE ?>/notifikasi.php">&#128276; Notifikasi<?= $unread ? ' (' . (int)$unread . ')' : '' ?></a>
 <a class="<?= $currentPage === 'chat.php' ? 'on' : '' ?>" href="<?= BASE ?>/chat.php">Chat (<?= (int)$unreadChat ?>)</a>
