@@ -13,6 +13,7 @@ head('Ajukan Klaim'); ?>
 <?php if ($err): ?><div class="err"><?= e($err) ?></div><?php endif; ?>
 <form method="post" enctype="multipart/form-data"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int)$id ?>">
 <label>Alasan dan bukti kepemilikan *</label><textarea name="alasan" rows="5" required><?= e($alasan) ?></textarea>
+<label><input type="checkbox" name="persetujuan" value="1" required> Saya menyatakan barang ini benar milik saya dan bukti yang dilampirkan adalah asli.</label>
 <label>Foto bukti tambahan (opsional, JPG/PNG maks 5 MB)</label><input type="file" name="bukti" accept=".jpg,.jpeg,.png">
 <br><button class="sky" type="submit">Kirim klaim</button>
 <a class="btn gray" href="<?= BASE ?>/pengguna/index.php">Batal</a></form></div>

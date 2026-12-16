@@ -115,7 +115,7 @@ head('Cari Barang', 'float');
 
                     <!-- Bottom Right Action: Lihat Detail -->
                     <div style="display:flex;justify-content:flex-end;margin-top:16px">
-                        <a href="<?= BASE ?>/pengguna/detail.php?id=<?= (int)$r['id'] ?>" style="background:#fff;color:#0f1b3d;font-weight:700;font-size:13px;padding:8px 22px;border-radius:8px;text-decoration:none;box-shadow:0 2px 6px #0003;transition:background .2s">Lihat Detail</a>
+                        <a href="<?= BASE ?>/pengguna/detail.php?id=<?= (int)$r['id'] ?>&amp;from=cari" style="background:#fff;color:#0f1b3d;font-weight:700;font-size:13px;padding:8px 22px;border-radius:8px;text-decoration:none;box-shadow:0 2px 6px #0003;transition:background .2s">Lihat Detail</a>
                     </div>
                 </div>
             <?php endforeach; ?>

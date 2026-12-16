@@ -122,7 +122,7 @@ head('Riwayat', 'float'); ?>
                     </div>
 
                     <div style="display:flex;justify-content:flex-end;margin-top:16px">
-                        <a href="<?= BASE ?>/pengguna/detail.php?id=<?= (int)$r['id'] ?>" style="background:#fff;color:#0f1b3d;font-weight:700;font-size:13px;padding:8px 22px;border-radius:8px;text-decoration:none">Lihat Detail</a>
+                        <a href="<?= BASE ?>/pengguna/detail.php?id=<?= (int)$r['laporan_id'] ?>&amp;from=riwayat" style="background:#fff;color:#0f1b3d;font-weight:700;font-size:13px;padding:8px 22px;border-radius:8px;text-decoration:none">Lihat Detail</a>
                     </div>
                 </div>
             <?php endforeach; ?>

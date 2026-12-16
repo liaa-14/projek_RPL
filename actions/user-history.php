@@ -46,7 +46,7 @@ if ($tab === 'laporan') {
     }
 
     $stmt = $pdo->prepare(
-        'SELECT r.id, "Laporan" AS tipe, r.nama_barang, r.jenis, r.status, r.dibuat_pada, 
+        'SELECT r.id, r.id AS laporan_id, "Laporan" AS tipe, r.nama_barang, r.jenis, r.status, r.dibuat_pada,
                 r.foto, r.kategori, r.lokasi, r.deskripsi, r.tanggal_kejadian,
                 EXISTS(SELECT 1 FROM arsip_laporan a WHERE a.laporan_id=r.id) AS archived
          FROM laporan_barang r
@@ -73,7 +73,7 @@ if ($tab === 'laporan') {
     }
 
     $stmt = $pdo->prepare(
-        'SELECT c.id, "Klaim" AS tipe, r.nama_barang, r.jenis, c.status, c.dibuat_pada,
+        'SELECT c.id, r.id AS laporan_id, "Klaim" AS tipe, r.nama_barang, r.jenis, c.status, c.dibuat_pada,
                 r.foto, r.kategori, r.lokasi, r.deskripsi, r.tanggal_kejadian, 0 AS archived
          FROM klaim c
          JOIN laporan_barang r ON r.id = c.laporan_id
