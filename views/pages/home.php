@@ -11,7 +11,7 @@ head('Beranda', 'float', 'landing'); ?>
     <section class="landing-about" id="tentang" aria-labelledby="about-title">
         <div class="landing-about-copy">
             <h2 id="about-title">Mengapa FindCampus Hadir?</h2>
-            <p>Informasi barang hilang sering tersebar di berbagai kanal kampus. FindCampus menyatukan laporan dan temuan, dengan verifikasi admin serta chat internal agar pemilik dan penemu dapat berkoordinasi secara aman.</p>
+            <p>Informasi barang hilang di lingkungan fakultas sering kali tersebar di berbagai grup pesan dan sulit dilacak. FindCampus hadir sebagai satu pintu resmi untuk mencatat setiap laporan kehilangan maupun temuan secara terstruktur. Dengan sistem verifikasi bukti oleh admin dan fitur chat internal, pemilik dan penemu barang dapat terhubung dengan aman dan tepercaya.</p>
         </div>
     </section>
 
@@ -44,7 +44,7 @@ head('Beranda', 'float', 'landing'); ?>
     <section class="landing-steps" id="cara" aria-labelledby="steps-title">
         <div class="landing-steps-intro">
             <h2 id="steps-title">Bagaimana Cara<br>Memulai?</h2>
-            <p>Login menggunakan akun kampus Anda untuk melaporkan barang, mengajukan klaim, dan memantau riwayat.</p>
+            <p>Login menggunakan akun kampus Anda untuk melaporkan barang, mengajukan klaim, dan memantau riwayat secara terpusat.</p>
         </div>
         <div class="step-grid">
             <article class="step-card">

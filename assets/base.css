@@ -17,6 +17,8 @@ h1{margin:0 0 6px}
 .fnav nav a:hover,.fnav nav a:focus-visible{color:#fff;background:rgba(255,255,255,0.1);transform:translateY(-1px)}
 .fnav .flogo:hover,.fnav .flogo:focus-visible{color:#fff;text-shadow:0 0 8px rgba(88,197,237,.9);transform:scale(1.025)}
 .fnav .flogo:focus-visible,.fnav nav a:focus-visible{outline:2px solid #58c5ed;outline-offset:4px}
+.fbtn{background:#fff;color:var(--ink);text-decoration:none;font-weight:700;border-radius:8px;padding:8px 26px;transition:background-color .2s ease,box-shadow .2s ease,transform .2s ease}
+.fbtn:hover{background:#e8f8ff;box-shadow:0 0 14px rgba(255,255,255,.65),0 0 20px rgba(18,164,234,.45);transform:translateY(-1px)}
 
 .fprof{color:#fff;text-decoration:none;font-weight:600;display:flex;align-items:center;gap:12px;cursor:pointer}
 .av2{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#dbe9fb;color:var(--navy);font-size:14px;font-weight:700}

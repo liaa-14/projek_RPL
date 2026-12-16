@@ -1357,7 +1357,7 @@ body.pub.landing main.web {
     margin: 0 auto;
     padding: 0 24px;
     color: #101a35;
-    font-family: Inter, system-ui, sans-serif;
+    font-family: Montserrat, Inter, system-ui, sans-serif;
 }
 
 .landing-page h1,
@@ -1423,31 +1423,31 @@ body.pub.landing main.web {
 }
 
 .landing-hero-copy {
-    max-width: 480px;
+    max-width: 700px;
 }
 
 .landing-hero h1 {
-    max-width: 440px;
+    max-width: 680px;
     margin-bottom: 14px;
     color: #101a35;
-    font-size: clamp(30px, 4vw, 48px);
+    font-size: clamp(38px, 3.9vw, 44px);
     font-weight: 700;
-    letter-spacing: .2px;
-    line-height: 1.12;
+    letter-spacing: 1.2px;
+    line-height: 1.08;
 }
 
 .landing-hero p,
 .landing-about p,
 .landing-steps-intro p {
     color: #183467;
-    font-size: 13px;
-    font-weight: 500;
-    letter-spacing: .1px;
-    line-height: 1.55;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: .6px;
+    line-height: 1.35;
 }
 
 .landing-hero p {
-    max-width: 420px;
+    max-width: 580px;
     margin-bottom: 0;
 }
 
