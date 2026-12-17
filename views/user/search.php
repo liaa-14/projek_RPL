@@ -70,7 +70,7 @@ head('Cari Barang', 'float');
                 <div style="background:#0f1b3d;color:#fff;border-radius:16px;padding:24px 28px;box-shadow:0 6px 20px #0f1b3d33;position:relative">
                     <!-- Top header inside card: Name & Date -->
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:10px">
-                        <h3 style="margin:0;font-size:21px;font-weight:700;letter-spacing:.5px"><?= e($r['nama_barang']) ?></h3>
+                        <h3 style="margin:0;font-size:21px;font-weight:700;letter-spacing:.5px;color:#ffffff"><?= e($r['nama_barang']) ?></h3>
                         <span style="font-size:13px;color:#cbd5e1;font-weight:500"><?= e(tgl($r['tanggal_kejadian'])) ?></span>
                     </div>
 
