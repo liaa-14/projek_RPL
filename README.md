@@ -10,6 +10,14 @@ Sistem pelaporan barang hilang/temuan dan klaim untuk civitas kampus. Aplikasi m
    Untuk server PHP bawaan, jalankan `php -S localhost:8000` dari root proyek dan buka `http://localhost:8000/`.
 5. Login admin: `admin@unila.ac.id` / `admin123`. Belum tersedia halaman ganti password; sebelum aplikasi dipublikasikan, lakukan reset terkontrol dengan `password_hash()` dan perbarui kolom `users.password_hash`. Untuk database lama, jalankan `install.php` hanya jika akun admin belum ada, lalu hapus file tersebut dari server.
 
+## Deploy ke InfinityFree
+1. Buat database MySQL dari panel akun InfinityFree. Catat host MySQL, nama database lengkap, username, dan password yang ditampilkan panel. Jangan gunakan `localhost` kecuali panel menyatakannya.
+2. Salin `config/database.infinityfree.example.php` menjadi `config/database.infinityfree.php`, lalu isi empat nilai tersebut. File konfigurasi aktif ini diabaikan Git dan folder `config` sudah dibatasi dari akses web.
+3. Unggah file proyek ke folder `htdocs` melalui FTP. Unggah juga `config/database.infinityfree.php` yang sudah diisi secara terpisah; jangan unggah file example sebagai konfigurasi aktif.
+4. Pilih database hosting di phpMyAdmin InfinityFree lalu import ekspor SQL dari phpMyAdmin lokal Anda. Pastikan ekspor berasal dari database proyek yang benar.
+5. Gunakan PHP 8.1+ dengan ekstensi `pdo_mysql` dan `fileinfo`. Pastikan folder `uploads` dapat ditulis oleh PHP. Foto kartu identitas disimpan di luar document root, sehingga PHP juga perlu izin membuat/menulis direktori privat di folder akun.
+6. Setelah situs dapat dibuka, ganti password admin bawaan sebelum membagikan situs dan hapus `install.php` dari hosting. Gunakan HTTPS jika domain sudah mendukungnya.
+
 ## Memperbarui database lama
 1. Cadangkan database terlebih dahulu; jangan hapus database lama.
 2. Saat aplikasi dibuka, FindCampus otomatis menambahkan tabel/index fitur yang belum ada dan mempertahankan data lama. Pengguna database harus memiliki izin `CREATE` dan `ALTER`.
